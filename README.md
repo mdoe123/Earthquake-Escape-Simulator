@@ -111,3 +111,51 @@ eqgame/
 - [科学管道](start/Start_process_function/Start_process_function.md)
 - [疾病系统](event/disease/disease.md)
 - [存档系统](save/save.md)
+
+## Git 部署
+
+### 首次设置（在服务器上执行一次）
+```bash
+# 安装依赖
+apt-get install -y nodejs git python3 python3-pip
+pip3 install flask
+
+# 创建裸仓库（作为推送目标）
+mkdir -p /eqgame
+git init --bare /eqgame.git
+
+# 配置 post-receive 自动部署钩子
+cat > /eqgame.git/hooks/post-receive << 'EOF'
+#!/bin/bash
+GIT_DIR=/eqgame.git
+WORK_TREE=/eqgame
+cd $WORK_TREE || { git clone /eqgame.git $WORK_TREE && cd $WORK_TREE; }
+git --git-dir=$GIT_DIR --work-tree=$WORK_TREE fetch --all
+git --git-dir=$GIT_DIR --work-tree=$WORK_TREE reset --hard origin/master
+echo "[Git] 部署完成! $(date)"
+EOF
+chmod +x /eqgame.git/hooks/post-receive
+```
+
+### 本地推送（每次更新代码时执行）
+```bash
+# 首次推送（设置上游分支）
+git remote add origin root@你的服务器IP:/eqgame.git
+git push -u origin master
+
+# 日常推送只需一行
+git push
+```
+
+### 启动服务（在服务器上执行）
+```bash
+cd /eqgame
+
+# 游戏服务器（需后台运行，推荐用 PM2 或 screen）
+nohup node server/server.js > server.log 2>&1 &
+
+# 编辑器（可选）
+nohup python3 editor/editor.py > editor.log 2>&1 &
+```
+
+> 注意：上传脚本 `_upload.py` 中包含服务器密码，已在 `.gitignore` 中排除，不会推送到 Git 仓库。

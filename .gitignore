@@ -35,3 +35,9 @@ editor/.cache/
 # 构建产物
 dist/
 build/
+
+# 部署脚本（含密码，不上传）
+_upload.py
+_deploy*
+_genkey.*
+_ssh_*
