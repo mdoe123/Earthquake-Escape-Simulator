@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>地震逃生模拟器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-container">
+    <!-- 顶部状态栏 -->
+    <div class="status-bar" id="statusBar">
+      <div class="status-item">
+        <span class="status-label">回合</span>
+        <span class="status-value" id="round">1</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">时间</span>
+        <span class="status-value" id="time">00:00</span>
+      </div>
+    </div>
+
+    <!-- 玩家状态小方块 -->
+    <div class="stat-blocks">
+      <div class="stat-block life-block" id="lifeBlock" data-stat="life">
+        <span class="stat-name">生命</span>
+        <span class="stat-num" id="life-num">100</span>
+      </div>
+      <div class="stat-block stamina-block" id="staminaBlock" data-stat="stamina">
+        <span class="stat-name">体力</span>
+        <span class="stat-num" id="stamina-num">100</span>
+      </div>
+      <div class="stat-block panic-block" id="panicBlock" data-stat="panic">
+        <span class="stat-name">恐慌</span>
+        <span class="stat-num" id="panic-num">0</span>
+      </div>
+      <div class="stat-block health-block" id="healthBlock" data-stat="health">
+        <span class="stat-name">健康</span>
+        <span class="stat-num" id="health-num">100</span>
+      </div>
+    </div>
+
+    <!-- 事件滚动日志 -->
+    <div class="event-log" id="eventLog">
+      <div class="log-entry log-system">地震发生了，你需要做出选择...</div>
+    </div>
+
+    <!-- 行动按钮 -->
+    <div class="action-buttons" id="actionButtons">
+      <button class="btn action-btn">加载中...</button>
+    </div>
+  </div>
+
+  <!-- 身体状态弹窗 -->
+  <div class="modal" id="bodyModal">
+    <div class="modal-content body-modal-content">
+      <h2>身体状态</h2>
+      <div class="limbs-detail">
+        <div class="limb-row">
+          <span class="limb-label">头部</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="head-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="head-val">100</span>
+          </div>
+        </div>
+        <div class="limb-row">
+          <span class="limb-label">躯干</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="body-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="body-val">100</span>
+          </div>
+        </div>
+        <div class="limb-row">
+          <span class="limb-label">左手</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="leftHand-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="leftHand-val">100</span>
+          </div>
+        </div>
+        <div class="limb-row">
+          <span class="limb-label">右手</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="rightHand-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="rightHand-val">100</span>
+          </div>
+        </div>
+        <div class="limb-row">
+          <span class="limb-label">左脚</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="leftFoot-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="leftFoot-val">100</span>
+          </div>
+        </div>
+        <div class="limb-row">
+          <span class="limb-label">右脚</span>
+          <div class="limb-bar-wrap">
+            <div class="bar-container limb-bar-container">
+              <div class="bar life-bar" id="rightFoot-bar" style="width: 100%"></div>
+            </div>
+            <span class="limb-val" id="rightFoot-val">100</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn" id="closeBodyModal">关闭</button>
+    </div>
+  </div>
+
+  <!-- 存档信息弹窗 -->
+  <div class="modal" id="saveInfoModal">
+    <div class="modal-content save-info-content">
+      <h2>存档信息</h2>
+      <div class="save-info-section">
+        <div class="save-info-section-title">存档</div>
+        <div class="save-info-list">
+          <div class="save-info-row">
+            <span class="save-info-label">玩家名</span>
+            <span class="save-info-value" id="saveInfoUsername">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">创建时间</span>
+            <span class="save-info-value" id="saveInfoCreated">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">当前回合</span>
+            <span class="save-info-value" id="saveInfoRound">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">游玩时长</span>
+            <span class="save-info-value" id="saveInfoPlaytime">-</span>
+          </div>
+        </div>
+      </div>
+      <div class="save-info-section">
+        <div class="save-info-section-title">地震参数</div>
+        <div class="save-info-list">
+          <div class="save-info-row">
+            <span class="save-info-label">震级</span>
+            <span class="save-info-value" id="saveInfoMag">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">烈度</span>
+            <span class="save-info-value" id="saveInfoIntensity">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">深度</span>
+            <span class="save-info-value" id="saveInfoDepth">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">震中距</span>
+            <span class="save-info-value" id="saveInfoDist">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">持时</span>
+            <span class="save-info-value" id="saveInfoDuration">-</span>
+          </div>
+          <div class="save-info-row">
+            <span class="save-info-label">Vs30</span>
+            <span class="save-info-value" id="saveInfoVs30">-</span>
+          </div>
+        </div>
+      </div>
+      <div class="save-info-buttons">
+        <button class="btn" id="closeSaveInfoModal">关闭</button>
+        <button class="btn btn-outline" id="returnMenuFromSaveInfo">返回主菜单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 地震预警遮罩 -->
+  <div class="eew-overlay" id="eew-overlay">
+    <div class="eew-container">
+      <div class="eew-header">
+        <div class="eew-alert-title">地震预警</div>
+        <div class="eew-subtitle">S 波 倒 计 时</div>
+      </div>
+      <div class="eew-countdown-wrap">
+        <div class="eew-countdown" id="eew-countdown">--</div>
+        <div class="eew-countdown-label">秒</div>
+      </div>
+      <div class="eew-pwave-alert" id="eew-pwave-alert"></div>
+      <div class="eew-decisions" id="eew-decisions"></div>
+      <div class="eew-log" id="eew-log"></div>
+    </div>
+  </div>
+
+  <!-- S波到达提示 -->
+  <div class="eew-swave-alert" id="eew-swave-alert">
+    <div class="eew-swave-text">S 波 到 达</div>
+    <div class="eew-swave-sub">破坏性震动开始</div>
+  </div>
+
+  <script src="start/start.js"></script>
+  <script src="event/event.js"></script>
+  <script src="event/eew.js"></script>
+  <script src="achievement/achievement.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

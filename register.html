@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>注册 - 地震逃生模拟器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="modal active">
+      <div class="modal-content">
+        <h2>注册</h2>
+        <input type="text" id="username" placeholder="用户名">
+        <input type="password" id="password" placeholder="密码">
+        <input type="password" id="confirmPassword" placeholder="确认密码">
+        <div class="message" id="message"></div>
+        <div class="btn-group">
+          <button class="btn" id="submitBtn">注册</button>
+          <span class="switch" id="switchText">已有账号？登录</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirmPassword');
+    const messageEl = document.getElementById('message');
+
+    async function handleSubmit() {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+      const confirmPassword = confirmPasswordInput.value.trim();
+
+      if (!username || !password) {
+        messageEl.textContent = '请输入用户名和密码';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        messageEl.textContent = '两次密码不一致';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      if (password.length < 6) {
+        messageEl.textContent = '密码至少6位';
+        messageEl.className = 'message error';
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('username', data.username);
+          messageEl.textContent = '注册成功，正在跳转...';
+          messageEl.className = 'message success';
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 1000);
+        } else {
+          messageEl.textContent = data.message;
+          messageEl.className = 'message error';
+        }
+      } catch (error) {
+        messageEl.textContent = '网络错误';
+        messageEl.className = 'message error';
+      }
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', handleSubmit);
+    document.getElementById('switchText').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+[
+  {
+    "id": "fracture",
+    "name": "骨折",
+    "description": "由坠落或挤压导致的骨骼断裂，行动严重受限，需要固定和休息。未处理会持续疼痛并加重伤情。",
+    "severity": "serious",
+    "effects_per_round": { "health": -3, "stamina": -2 },
+    "cure_method": "固定包扎",
+    "cure_item": "夹板",
+    "max_duration": 0,
+    "contagious": false
+  },
+  {
+    "id": "hemorrhage",
+    "name": "失血",
+    "description": "外伤导致的持续出血，每回合流失生命与体力。若不及时止血，伤情会迅速恶化甚至危及生命。",
+    "severity": "critical",
+    "effects_per_round": { "health": -4, "stamina": -2 },
+    "cure_method": "止血包扎",
+    "cure_item": "急救包",
+    "max_duration": 0,
+    "contagious": false
+  },
+  {
+    "id": "crush_syndrome",
+    "name": "挤压综合征",
+    "description": "被重物长时间压迫后释放产生的综合征，肌肉坏死释放毒素，需尽快解救并处理，否则将导致肾衰竭甚至死亡。",
+    "severity": "critical",
+    "effects_per_round": { "health": -5 },
+    "cure_method": "解救压迫并补液",
+    "cure_item": "急救包",
+    "max_duration": 0,
+    "contagious": false
+  },
+  {
+    "id": "hypothermia",
+    "name": "低体温",
+    "description": "在暴风雪或寒潮天气下长时间处于室外导致体温过低，体力与生命持续下降，需尽快取暖回温。",
+    "severity": "serious",
+    "effects_per_round": { "stamina": -3, "health": -2 },
+    "cure_method": "取暖回温",
+    "cure_item": "取暖设备",
+    "max_duration": 0,
+    "contagious": false
+  },
+  {
+    "id": "dehydration",
+    "name": "脱水",
+    "description": "长时间未补充水分导致身体脱水，体力持续下降，严重时影响判断与行动能力。",
+    "severity": "moderate",
+    "effects_per_round": { "stamina": -4 },
+    "cure_method": "补充水分",
+    "cure_item": "饮用水",
+    "max_duration": 0,
+    "contagious": false
+  },
+  {
+    "id": "ptsd",
+    "name": "创伤后应激障碍",
+    "description": "经历高烈度地震后产生的心理创伤，每回合恐慌度上升，影响决策与判断能力。",
+    "severity": "moderate",
+    "effects_per_round": { "panic": 4 },
+    "cure_method": "心理疏导",
+    "cure_item": "安定药物",
+    "max_duration": 0,
+    "contagious": false
+  }
+]

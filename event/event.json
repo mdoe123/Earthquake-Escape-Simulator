@@ -1,0 +1,1684 @@
+[
+  {
+    "achievement": null,
+    "call_function": "",
+    "choices": [
+      {
+        "effects": {
+          "limb_head_hp": -2,
+          "panic": 5,
+          "stamina": -3
+        },
+        "next_event": 1002,
+        "text": "蹲到桌下，双手护住后颈"
+      },
+      {
+        "effects": {
+          "limb_body_hp": -5,
+          "panic": 8,
+          "stamina": -8
+        },
+        "next_event": 1002,
+        "text": "冲向承重墙角落蹲下"
+      },
+      {
+        "effects": {
+          "add_disease": [
+            201
+          ],
+          "life": -15,
+          "limb_rightLeg_hp": -20,
+          "panic": 20,
+          "stamina": -15
+        },
+        "next_event": 1003,
+        "text": "不顾一切冲向门口"
+      }
+    ],
+    "event": "permanent",
+    "id": 1001,
+    "illegal_preceding_id": [],
+    "required_building": [],
+    "required_career": [],
+    "required_events": [],
+    "required_hobby": [],
+    "required_landform": [],
+    "required_weather": [],
+    "restricted_location": [],
+    "restricted_terrain": [],
+    "startup": false,
+    "text": "脚下突然剧烈横向晃动，书架上的书纷纷掉落，天花板的吊灯疯狂摇摆。整个建筑发出令人牙酸的嘎吱声。你必须在几秒内做出反应。",
+    "time": 1,
+    "title": "主震来袭"
+  },
+  {
+    "achievement": null,
+    "call_function": "",
+    "choices": [
+      {
+        "effects": {
+          "panic": -5,
+          "stamina": -2
+        },
+        "next_event": null,
+        "text": "保持现有姿势，默数到震动结束"
+      },
+      {
+        "effects": {
+          "life": -3,
+          "panic": 3,
+          "stamina": -8
+        },
+        "next_event": 1004,
+        "text": "趁震动间隙往安全三角区移动"
+      }
+    ],
+    "event": "permanent",
+    "id": 1002,
+    "illegal_preceding_id": [],
+    "required_events": [
+      1001
+    ],
+    "restricted_location": [],
+    "restricted_terrain": [],
+    "text": "地震仍未结束，地面的摇晃让你几乎站不稳。灰尘从天花板裂缝中簌簌落下，你听到远处传来墙体开裂的声音。",
+    "time": 2,
+    "title": "震动持续",
+    "startup": false,
+    "required_career": [],
+    "required_hobby": [],
+    "required_weather": [],
+    "required_landform": [],
+    "required_building": []
+  },
+  {
+    "id": 1003,
+    "event": "permanent",
+    "time": 2,
+    "title": "门口危机",
+    "text": "你冲向门框时，头顶的门楣装饰突然坠落。你已经来不及躲闪了——碎砖石砸中了你的右腿，剧痛让你几乎晕厥。",
+    "required_events": [
+      1001
+    ],
+    "illegal_preceding_id": [
+      1002
+    ],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "忍痛拖行到墙角避险",
+        "effects": {
+          "stamina": -20,
+          "panic": 30,
+          "life": -10,
+          "limb_rightLeg_hp": -15
+        },
+        "next_event": 1005
+      },
+      {
+        "text": "原地用衣物绑扎止血",
+        "effects": {
+          "stamina": -5,
+          "panic": 15,
+          "cure_disease": [
+            202
+          ]
+        },
+        "next_event": null
+      }
+    ]
+  },
+  {
+    "id": 1004,
+    "event": "permanent",
+    "time": 3,
+    "title": "第一次余震",
+    "text": "主震刚停，你还没来得及松口气，又一次强烈的震动袭来。这一次的摇晃方向不同——像是有人在地底猛捶。",
+    "required_events": [
+      1002
+    ],
+    "illegal_preceding_id": [
+      1003
+    ],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "紧贴墙角，减少暴露面积",
+        "effects": {
+          "stamina": -3,
+          "panic": 5,
+          "limb_body_hp": -2
+        },
+        "next_event": 1006
+      },
+      {
+        "text": "用背包护住头部和躯干",
+        "effects": {
+          "stamina": -2,
+          "limb_head_hp": -1,
+          "limb_body_hp": -1
+        },
+        "next_event": 1006
+      }
+    ]
+  },
+  {
+    "id": 1005,
+    "event": "permanent",
+    "time": 3,
+    "title": "受伤后的选择",
+    "text": "右腿已经无法承重，周围一地狼藉。头顶的楼板发出不祥的呻吟声，二次坍塌随时可能发生。",
+    "required_events": [
+      1003
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "用胳膊爬行寻找出口",
+        "effects": {
+          "stamina": -25,
+          "panic": 10,
+          "limb_leftArm_hp": -10
+        },
+        "next_event": null
+      },
+      {
+        "text": "原地等待，用衣物包扎伤口",
+        "effects": {
+          "stamina": -5,
+          "panic": -5,
+          "life": 5,
+          "cure_disease": [
+            202
+          ]
+        },
+        "next_event": null
+      },
+      {
+        "text": "大声呼救",
+        "effects": {
+          "stamina": -5,
+          "panic": 5
+        },
+        "next_event": 1007
+      }
+    ]
+  },
+  {
+    "id": 1006,
+    "event": "permanent",
+    "time": 4,
+    "title": "煤气泄漏",
+    "text": "空气中弥漫着刺鼻的煤气味，厨房方向传来嘶嘶的气流声。你是安全的，但如果泄漏持续，爆炸的风险会随时间上升。",
+    "required_events": [
+      1004
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "立刻去厨房关闭煤气总阀",
+        "effects": {
+          "stamina": -10,
+          "panic": 10,
+          "life": -5
+        },
+        "next_event": null
+      },
+      {
+        "text": "打开门窗通风，不去管阀门",
+        "effects": {
+          "stamina": -3,
+          "panic": -5
+        },
+        "next_event": 1008
+      },
+      {
+        "text": "赶紧撤离建筑",
+        "effects": {
+          "stamina": -15,
+          "panic": 15
+        },
+        "next_event": null
+      }
+    ]
+  },
+  {
+    "id": 1007,
+    "event": "permanent",
+    "time": 5,
+    "title": "微弱的回应",
+    "text": "你的呼救声在破碎的建筑中回荡。几秒后，你听到楼下传来另一个人的声音——听起来也被困住了。",
+    "required_events": [
+      1005
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "问对方状况并引导互相救助",
+        "effects": {
+          "stamina": -5,
+          "panic": -20
+        },
+        "next_event": 1010
+      },
+      {
+        "text": "告诉对方原地等待救援，你先自保",
+        "effects": {
+          "stamina": -2,
+          "panic": 5
+        },
+        "next_event": null
+      }
+    ]
+  },
+  {
+    "achievement": null,
+    "call_function": "",
+    "choices": [
+      {
+        "effects": {
+          "life": -2,
+          "panic": -10,
+          "stamina": -8
+        },
+        "next_event": 1003,
+        "text": "用灭火器扑灭初起火焰"
+      },
+      {
+        "effects": {
+          "health": -5,
+          "life": -3,
+          "panic": 10,
+          "stamina": -10
+        },
+        "next_event": null,
+        "text": "用湿布捂住口鼻，弯腰穿越浓烟"
+      }
+    ],
+    "event": "permanent",
+    "id": 1008,
+    "illegal_preceding_id": [],
+    "required_events": [
+      1006
+    ],
+    "restricted_location": [],
+    "restricted_terrain": [],
+    "text": "一根断裂的电线冒出了火花，引燃了倾倒的沙发。火势蔓延得极快——你没有太多时间了。",
+    "time": 5,
+    "title": "火苗窜起",
+    "startup": false,
+    "required_career": [],
+    "required_hobby": [],
+    "required_weather": [],
+    "required_landform": [],
+    "required_building": []
+  },
+  {
+    "id": 1010,
+    "event": "permanent",
+    "time": 6,
+    "title": "互助存活",
+    "text": "对方是一位中年妇女，左臂被倒塌的衣柜压住了。她恳求你帮她脱困——但她的手臂大概率保不住了。",
+    "required_events": [
+      1007
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "和她一起抬开衣柜救人",
+        "effects": {
+          "stamina": -20,
+          "panic": -15,
+          "obtain_achievement": [
+            1
+          ]
+        },
+        "next_event": null
+      },
+      {
+        "text": "告诉她你无能为力，独自逃生",
+        "effects": {
+          "stamina": -5,
+          "panic": 30
+        },
+        "next_event": null
+      }
+    ]
+  },
+  {
+    "id": 1101,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "课桌前的晃动",
+    "text": "你正坐在教室里温习功课，窗外的梧桐树影在桌面上轻轻摇曳。突然，桌面上的水杯开始自己移动——先是缓慢地滑向边缘，随即整个教室的日光灯管同时开始摇摆。物理课上学过的地震波知识在你脑海中炸开：P波！",
+    "required_events": [],
+    "required_career": [
+      1
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "立刻钻到课桌下面，双手护住后颈",
+        "effects": {
+          "panic": -10,
+          "stamina": -2,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "大声提醒全班同学「地震了，快躲桌子下！」",
+        "effects": {
+          "panic": 3,
+          "stamina": -5,
+          "obtain_achievement": [
+            12
+          ]
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "抓起书包冲向教室门口",
+        "effects": {
+          "stamina": -12,
+          "panic": 25,
+          "life": -8,
+          "limb_leftLeg_hp": -10
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1102,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "工地上的直觉",
+    "text": "你在工地的临时办公室整理施工日志。常年在钢筋水泥间穿梭的经验让你对任何异常都格外敏感——刚才脚手架那边传来了一声金属的呻吟，那不是正常的承重声。紧接着，地面上散落的螺栓开始滚向同一个方向。",
+    "required_events": [],
+    "required_career": [
+      2
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "冲向空旷的堆料场避险",
+        "effects": {
+          "panic": -15,
+          "stamina": -10
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "躲到重型机械的钢结构下方",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -3
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "爬上脚手架试图避开坠落物",
+        "effects": {
+          "stamina": -20,
+          "panic": 30,
+          "life": -20,
+          "limb_rightLeg_hp": -25
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1103,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "田野上的异常",
+    "text": "你正在田间查看庄稼的长势。刚才在井边打水时，你注意到井水变得浑浊——老人说过，这是地震的前兆之一。现在，远处山脚下的鸡群突然全部飞上了树，狗也开始狂吠。",
+    "required_events": [],
+    "required_career": [
+      3
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "跑向开阔的麦田中央蹲下",
+        "effects": {
+          "panic": -15,
+          "stamina": -5
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "回到农舍把家人叫出来",
+        "effects": {
+          "panic": 5,
+          "stamina": -15,
+          "obtain_achievement": [
+            6
+          ]
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "躲进最近的红薯窖里",
+        "effects": {
+          "stamina": -3,
+          "panic": -5,
+          "life": -5
+        },
+        "next_event": 1004
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1104,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "值班室的不眠夜",
+    "text": "你在医院值班室里翻着病历。走廊里传来护士推车的轱辘声——一切如常。但饮水机里的水面突然开始轻轻晃动，你手中的笔也在纸上画出了一道不受控制的曲线。作为一名医生，你下意识地想到了接下来可能涌入的伤员。",
+    "required_events": [],
+    "required_career": [
+      4
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "抓起急救箱，蹲到办公桌下",
+        "effects": {
+          "panic": -10,
+          "stamina": -3,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "冲到走廊通知护士组织患者避险",
+        "effects": {
+          "panic": 5,
+          "stamina": -10,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1006
+      },
+      {
+        "text": "躲进手术室的不锈钢台面下",
+        "effects": {
+          "stamina": -5,
+          "panic": -5
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1105,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "巡逻中的异响",
+    "text": "你在辖区街道上例行巡逻。对讲机突然发出一阵刺耳的静电噪音——这不是正常的信号干扰。街边的路灯开始无规则地闪烁，停在路边的汽车警报器在没有碰撞的情况下集体啸叫。",
+    "required_events": [],
+    "required_career": [
+      5
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "用对讲机向指挥中心报告异常",
+        "effects": {
+          "panic": -5,
+          "stamina": -2
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "冲进旁边的便利店疏散群众",
+        "effects": {
+          "panic": 5,
+          "stamina": -15,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "跑回巡逻车旁蹲下避险",
+        "effects": {
+          "panic": -5,
+          "stamina": -5,
+          "life": -3
+        },
+        "next_event": 1002
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1106,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "消防站的警报",
+    "text": "消防站的车库里，红色的消防车在工位上安静地停着。你在二楼宿舍刚躺下准备休息——突然，床架开始轻微颤动。经验告诉你，这不是楼上有人在跑动。你翻身起床时，墙壁上的消防栓玻璃已经发出了共振的嗡鸣。",
+    "required_events": [],
+    "required_career": [
+      6
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "滑下消防滑杆直奔装备室",
+        "effects": {
+          "panic": -20,
+          "stamina": -5
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "抓起防火服和头盔，在承重柱旁蹲下",
+        "effects": {
+          "panic": -15,
+          "stamina": -3,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "大声叫醒全站队员，拉响集合铃",
+        "effects": {
+          "panic": -5,
+          "stamina": -8,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1004
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1111,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "铁轨的低吟",
+    "text": "你在火车站附近的摄影点架好了三脚架，等着拍摄今天下午进站的绿皮车。透过取景器，你注意到钢轨在无车通过的情况下发出微弱的金属颤音。远处信号灯开始不规则地闪烁——铁轨在低频振动。作为资深车迷，你知道这意味着什么。",
+    "required_events": [],
+    "required_hobby": [
+      1
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "远离铁轨和接触网，跑到站前广场",
+        "effects": {
+          "panic": -10,
+          "stamina": -5
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "躲在车站的钢筋混凝土柱后面",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -2
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "爬上最近的天桥观察情况",
+        "effects": {
+          "stamina": -15,
+          "panic": 15,
+          "life": -10
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1112,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "电台里的静电",
+    "text": "你正在调试刚修好的短波电台，突然各频段同时被一股强烈的电磁干扰淹没。耳机里不再是清晰的通联，而是刺耳的杂音——这不像是太阳风暴。作为业余无线电爱好者，你清楚在强震前，地壳应力变化会释放异常的电磁波。",
+    "required_events": [],
+    "required_hobby": [
+      2
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "用紧急频率发出「疑似地震预警」通联",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "obtain_achievement": [
+            17
+          ]
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "把手台挂在腰上，躲到桌子下面",
+        "effects": {
+          "panic": -10,
+          "stamina": -2,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "试图调谐排除干扰，留在座位上",
+        "effects": {
+          "stamina": -5,
+          "panic": 10,
+          "life": -8
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1113,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "随身装备",
+    "text": "你刚从救援队训练中心回到公寓。背包里的急救包、手套、安全头盔和便携工兵铲还一样不少地塞在里面。这是你保持了多年的习惯——装备不离身。当吊灯开始轻微摇晃时，你的手已经在瞬间摸到了背包的肩带。",
+    "required_events": [],
+    "required_hobby": [
+      3
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "背上救援包，戴上头盔蹲到墙角",
+        "effects": {
+          "panic": -20,
+          "stamina": -5,
+          "obtain_achievement": [
+            19
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "打开救援包分发手套给周围的人",
+        "effects": {
+          "panic": -10,
+          "stamina": -8,
+          "obtain_achievement": [
+            9
+          ]
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "拔出工兵铲护在胸前，离开建筑物",
+        "effects": {
+          "stamina": -12,
+          "panic": -5,
+          "life": -5
+        },
+        "next_event": 1004
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1114,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "地震包就在手边",
+    "text": "你正在客厅沙发上翻看最新的地震科普杂志。茶几下面就是你精心准备的应急地震包——矿泉水、压缩饼干、急救药品、手电筒、口哨、便携收音机，每三个月更换一次。当玻璃杯在茶几上开始跳舞时，你已经知道将要发生什么。",
+    "required_events": [],
+    "required_hobby": [
+      4
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "拉出地震包，立刻躲入沙发旁的三角区",
+        "effects": {
+          "panic": -20,
+          "stamina": -3,
+          "obtain_achievement": [
+            19
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "抓起地震包冲出门外空旷地带",
+        "effects": {
+          "panic": -10,
+          "stamina": -15,
+          "obtain_achievement": [
+            18
+          ]
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "翻开地震包检查物资，在屋内等待",
+        "effects": {
+          "stamina": -5,
+          "panic": 5,
+          "life": -3
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1121,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "双重备战",
+    "text": "你是消防队里的老队员了，同时还是志愿救援队的教官。此刻值班室的警报灯还没亮，但你左脚的战靴已经蹬上了——脚下的震动频率太熟悉了。你一把从床头柜上抓起了对讲机和救援背心。",
+    "required_events": [],
+    "required_career": [
+      6
+    ],
+    "required_hobby": [
+      3
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "全副装备上阵，从消防滑杆直达车库",
+        "effects": {
+          "panic": -25,
+          "stamina": -5,
+          "obtain_achievement": [
+            19
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "向值班室发出紧急预警，拉响全站警报",
+        "effects": {
+          "panic": -10,
+          "stamina": -8,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1006
+      },
+      {
+        "text": "先保护自己——躲进消防车的钢结构底盘下",
+        "effects": {
+          "panic": -15,
+          "stamina": -3,
+          "limb_body_hp": -1
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1122,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "战地医生",
+    "text": "作为一名外科医生，又是业余无线电爱好者，你总是把手台带在身边。今天在医院值班，你刚调好中继台的频率准备守听——耳机里先传出异常的电磁噪声，随后整个大楼开始轻微震颤。你的瞳孔猛地收缩：震中可能不远，伤员潮随时会来。",
+    "required_events": [],
+    "required_career": [
+      4
+    ],
+    "required_hobby": [
+      2
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "用对讲机呼叫附近医院启动应急响应",
+        "effects": {
+          "panic": -15,
+          "stamina": -3,
+          "obtain_achievement": [
+            17
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "抓起急救箱和手台，蹲到重症监护室门框下",
+        "effects": {
+          "panic": -10,
+          "stamina": -5,
+          "limb_head_hp": -2
+        },
+        "next_event": 1006
+      },
+      {
+        "text": "冲向急诊大厅指挥伤员分流",
+        "effects": {
+          "stamina": -15,
+          "panic": 10,
+          "life": -8
+        },
+        "next_event": 1004
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1123,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "野战医院",
+    "text": "你既是一名急诊科医生，也是本地救援队的医疗教官。此刻你在家中，正检查着已过期两个月的急救包——这是救援队的坏毛病，总在灾难来临前才发现物资过期。书桌上的血压计开始无端跳动。",
+    "required_events": [],
+    "required_career": [
+      4
+    ],
+    "required_hobby": [
+      3
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "把急救包和救援背心穿上，躲到承重柱旁",
+        "effects": {
+          "panic": -20,
+          "stamina": -5,
+          "obtain_achievement": [
+            19
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "把所有急救物资塞进大背包，准备震后出队",
+        "effects": {
+          "stamina": -10,
+          "panic": -10
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "先躲到沙发旁的三角空间保住自己",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -2
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1124,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "警民联动",
+    "text": "作为派出所民警，你平时就热衷于防震减灾宣传。今天你在社区活动室刚给居民们讲完「家庭地震应急包」的配置——几分钟后，活动室天花板上的投影仪突然开始摇晃。你抬头看了一眼，又低头看了看台下的居民。",
+    "required_events": [],
+    "required_career": [
+      5
+    ],
+    "required_hobby": [
+      4
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "指挥居民按刚才讲授的方案就地避险",
+        "effects": {
+          "panic": -25,
+          "stamina": -5,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "按应急预案打开所有活动室的门",
+        "effects": {
+          "panic": -10,
+          "stamina": -8,
+          "obtain_achievement": [
+            18
+          ]
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "躲到讲台下方护住自己",
+        "effects": {
+          "panic": -10,
+          "stamina": -3,
+          "limb_head_hp": -2
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1125,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "学霸的避险",
+    "text": "你在图书馆自习室里反复背诵着刚考过的地理学知识点——地震纵波速度约5.5km/s，横波约3.5km/s……突然，你感到座椅传来一阵上下颠簸的轻震。脑海中条件反射般地跳出了那个词：纵波先到！你抬头看了一眼天花板上的吊灯——它刚开始左右摇摆。",
+    "required_events": [],
+    "required_career": [
+      1
+    ],
+    "required_hobby": [
+      4
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "运用学的知识，钻到阅览桌下护住头颈",
+        "effects": {
+          "panic": -20,
+          "stamina": -2,
+          "obtain_achievement": [
+            12
+          ]
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "推开紧急出口的门，到图书馆外的草坪上",
+        "effects": {
+          "stamina": -8,
+          "panic": -10
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "呆在原地查阅手机确认地震信息",
+        "effects": {
+          "stamina": -2,
+          "panic": 10,
+          "life": -10
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1126,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "铁轨上的震动",
+    "text": "作为铁路工务段的工人，也是资深火车迷，你对钢轨的每一丝振动都了如指掌。今天巡道时，你突然感觉铁轨在没有任何列车预告的情况下开始低频颤动——这不是机车的振动频率，更像是大地自己在颤抖。",
+    "required_events": [],
+    "required_career": [
+      2
+    ],
+    "required_hobby": [
+      1
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "离开轨道区域，跑到道砟坡下方的平地",
+        "effects": {
+          "panic": -10,
+          "stamina": -8
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "用对讲机通知调度所有列车紧急制动",
+        "effects": {
+          "panic": 5,
+          "stamina": -5,
+          "obtain_achievement": [
+            7
+          ]
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "躲到线路旁的信号机混凝土基座后",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -3
+        },
+        "next_event": 1002
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1131,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "被放大的震感",
+    "text": "你所在的盆地区域就像一面天然的「地震波聚能镜」。四面环山的地形让地震波来回反射叠加，同一次地震在这里的震感远超平原地区。此刻你脚下的土地已经不像是在震动，而是像碗里的水一样在晃荡。",
+    "required_events": [],
+    "required_landform": [
+      "Basin"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "躲到室内最坚固的承重墙旁",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -3
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "立刻冲出建筑，跑到开阔的广场中央",
+        "effects": {
+          "stamina": -12,
+          "panic": -5,
+          "life": -5
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "蹲在门框下用双手撑住两侧墙壁",
+        "effects": {
+          "panic": -5,
+          "stamina": -5,
+          "life": -3
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1132,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "远方的隆隆声",
+    "text": "平原之上，你首先听到的不是振动而是声音——一阵低沉的隆隆声从远方地平线滚来，像是地下有千百辆卡车同时发动。开阔的平原地带，地震波传播衰减较慢，你感到整个大地像一块巨大的鼓皮在颤抖。",
+    "required_events": [],
+    "required_landform": [
+      "Plain"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "就地蹲下，远离电线杆和广告牌",
+        "effects": {
+          "panic": -10,
+          "stamina": -3
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "冲回家中寻找家人",
+        "effects": {
+          "panic": 15,
+          "stamina": -15,
+          "life": -5
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "站在原地等待震动过去",
+        "effects": {
+          "panic": 5,
+          "stamina": -1,
+          "life": -3
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1133,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "脚下的空洞",
+    "text": "你所在的喀斯特地区，地下存在着千万年来被水溶蚀而成的溶洞网络。此刻脚底传来一种空洞的回响——那不是普通的震动，而是地下洞穴在共振的声音。你突然想到，如果溶洞顶部承受不住压力……",
+    "required_events": [],
+    "required_landform": [
+      "Karst"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "立刻离开建筑物，跑向岩壁下方的安全区",
+        "effects": {
+          "panic": -10,
+          "stamina": -10,
+          "life": -5
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "留在室内，躲到钢筋混凝土梁下",
+        "effects": {
+          "panic": 5,
+          "stamina": -2,
+          "limb_body_hp": -5
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "爬到屋顶观察周围是否有塌陷",
+        "effects": {
+          "stamina": -15,
+          "panic": 20,
+          "life": -15
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1134,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "山坡的裂缝",
+    "text": "你正走在黄土高原的一条乡间小路上。脚下的黄土层厚达几十米，疏松的结构让它在水和震动的双重作用下极易解体。先是一阵轻微的摇晃，随后你惊恐地看到路边的梯田边缘裂开了一道长长的口子——滑坡的前兆。",
+    "required_events": [],
+    "required_landform": [
+      "LoessPlateau"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "快速向滑坡方向垂直跑出危险区",
+        "effects": {
+          "panic": -5,
+          "stamina": -15
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "抱住最近的大树不放",
+        "effects": {
+          "panic": 10,
+          "stamina": -10,
+          "life": -10,
+          "limb_leftArm_hp": -15
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "躲进最近的窑洞里避险",
+        "effects": {
+          "panic": -5,
+          "stamina": -5,
+          "life": -5
+        },
+        "next_event": 1002
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1135,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "退潮太快了",
+    "text": "你正在海岸边散步。海水退得比平时低得多——浅滩上露出了平时从未见过的礁石，一些鱼虾在裸露的海床上绝望地跳动。老渔民们说过的话在你脑海中炸开：海啸的前兆！远处海平线上，一条隐约的白线正在变宽、变高。",
+    "required_events": [],
+    "required_landform": [
+      "Coast"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "立刻向高地跑，离海岸越远越好",
+        "effects": {
+          "panic": -10,
+          "stamina": -25,
+          "obtain_achievement": [
+            33
+          ]
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "跑向最近的钢筋混凝土高层建筑上层",
+        "effects": {
+          "panic": 5,
+          "stamina": -20,
+          "life": -5
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "站在原地拍下退潮的奇观",
+        "effects": {
+          "stamina": -2,
+          "panic": 5,
+          "life": -30
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1136,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "地面在液化",
+    "text": "你所在的冲积扇地区是河流出山口泥沙沉积而成，地下水位高、土质松软。地震波一到，脚下的土地突然变得像果冻一样——这不是比喻，是砂土液化！地面裂缝中开始渗出浑浊的泥水，不远处一栋房子的基座正在缓慢下陷。",
+    "required_events": [],
+    "required_landform": [
+      "alluvialfan"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "立刻离开松软地带，跑向附近基岩裸露的山坡",
+        "effects": {
+          "panic": -10,
+          "stamina": -15
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "抱住房子外围的排水管固定自己",
+        "effects": {
+          "panic": 10,
+          "stamina": -8,
+          "life": -8,
+          "limb_rightArm_hp": -10
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "返回家中抢救重要物品",
+        "effects": {
+          "stamina": -20,
+          "panic": 25,
+          "life": -20
+        },
+        "next_event": 1003
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1141,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "雨中大地震动",
+    "text": "窗外暴雨如注，已经连着下了三个小时。街道上积水已没过脚踝。你正看着窗外白茫茫的雨幕发呆——突然，雨水在玻璃上划出了不同方向的轨迹。不是风在变方向，是整栋大楼在摇晃。暴雨加地震，城市内涝和泥石流的风险同时逼近。",
+    "required_events": [],
+    "required_weather": [
+      "HeavyRain"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "躲到桌下，等待震动结束后再行动",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "不顾暴雨冲出门外空地避险",
+        "effects": {
+          "stamina": -12,
+          "panic": 10,
+          "health": -5
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "先穿上雨衣雨靴再决定行动",
+        "effects": {
+          "stamina": -5,
+          "panic": 5,
+          "life": -5
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1142,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "暴风雪中的地震",
+    "text": "窗外暴风雪呼啸，能见度不到两米。室内暖气片把房间烤得暖融融的。但此刻，暖气管发出了一种与供暖无关的颤抖——它在共振。你意识到地震了，但外面的暴风雪意味着逃生路线将被严重限制。",
+    "required_events": [],
+    "required_weather": [
+      "Blizzard"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "留在室内，穿上厚衣服躲到承重墙旁",
+        "effects": {
+          "panic": -10,
+          "stamina": -5,
+          "limb_body_hp": -2
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "抓起大衣冲出屋外躲避",
+        "effects": {
+          "stamina": -18,
+          "panic": 10,
+          "health": -10
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "先确认门窗是否被雪封死再行动",
+        "effects": {
+          "stamina": -5,
+          "panic": -5
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1143,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "寒潮中的震颤",
+    "text": "强寒潮南下，室外气温跌到了零下十五度。你裹着厚棉被窝在沙发里刷手机。突然，暖气片剧烈震动，墙上挂着的冰花装饰哗啦啦掉了一地。低温环境下，裸露在外的皮肤半小时就会冻伤——但留在室内又可能被倒塌的墙体砸中。",
+    "required_events": [],
+    "required_weather": [
+      "ColdWave"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "抓起羽绒服裹住头颈，躲到房间三角区",
+        "effects": {
+          "panic": -10,
+          "stamina": -3,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "不顾严寒跑到室外空旷地带",
+        "effects": {
+          "stamina": -15,
+          "panic": 5,
+          "health": -15
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "先到厨房关掉煤气再回卧室避险",
+        "effects": {
+          "stamina": -10,
+          "panic": -5,
+          "life": -3
+        },
+        "next_event": 1006
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1144,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "台风与地震交加",
+    "text": "台风已经过境了一半，狂风把路牌吹得哗哗作响。你关紧门窗在家中等台风过去——然后地震来了。狂风中你没听到地震的隆隆声，直到衣柜开始往你这边倒过来你才发现大事不妙。台风堵住了逃生路线，断掉的电线可能引燃煤气泄漏。",
+    "required_events": [],
+    "required_weather": [
+      "Typhoon"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "躲在室内最坚固的卫生间里关好门",
+        "effects": {
+          "panic": -5,
+          "stamina": -3,
+          "limb_body_hp": -2
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "冒险跑到室外，寻找地下车库入口",
+        "effects": {
+          "stamina": -15,
+          "panic": 15,
+          "life": -10
+        },
+        "next_event": 1004
+      },
+      {
+        "text": "把门窗都用重物堵上后再避险",
+        "effects": {
+          "stamina": -12,
+          "panic": -5
+        },
+        "next_event": 1001
+      }
+    ],
+    "eew_received": false
+  },
+  {
+    "id": 1145,
+    "startup": true,
+    "event": "limited",
+    "time": 0,
+    "title": "酷暑中的地震",
+    "text": "今天气温已经逼近四十度，空调嗡嗡地吹着热风——电网负荷太大，电压不稳。电风扇的叶片突然开始剧烈抖动，你以为是跳闸前兆。但紧接着，桌上的玻璃水壶自己滑到了桌沿摔碎——不是电压的问题，是整个房子在晃。",
+    "required_events": [],
+    "required_weather": [
+      "HighTemperature"
+    ],
+    "illegal_preceding_id": [],
+    "achievement": null,
+    "restricted_terrain": [],
+    "restricted_location": [],
+    "call_function": "",
+    "choices": [
+      {
+        "text": "抓起水壶和湿毛巾，躲到承重墙角落",
+        "effects": {
+          "panic": -10,
+          "stamina": -3,
+          "limb_head_hp": -1
+        },
+        "next_event": 1002
+      },
+      {
+        "text": "跑到楼下阴凉处避险",
+        "effects": {
+          "stamina": -15,
+          "panic": 5,
+          "health": -3
+        },
+        "next_event": 1001
+      },
+      {
+        "text": "先关掉空调和所有电器再躲起来",
+        "effects": {
+          "stamina": -5,
+          "panic": -5
+        },
+        "next_event": 1006
+      }
+    ],
+    "eew_received": false
+  }
+]

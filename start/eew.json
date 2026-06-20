@@ -1,0 +1,127 @@
+{
+  "decisions": [
+    {
+      "id": "eew_desk",
+      "text": "立刻蹲到桌下，双手护住后颈",
+      "time_cost": 2,
+      "effects": { "panic": -15, "stamina": -2 },
+      "condition": "indoor",
+      "once": true
+    },
+    {
+      "id": "eew_corner",
+      "text": "冲向承重墙角落，抱头蹲下",
+      "time_cost": 3,
+      "effects": { "panic": -10, "stamina": -8 },
+      "condition": "indoor",
+      "once": true
+    },
+    {
+      "id": "eew_doorframe",
+      "text": "站到门框下方，双手撑住两侧",
+      "time_cost": 2,
+      "effects": { "panic": -5, "stamina": -3 },
+      "condition": "indoor",
+      "once": true
+    },
+    {
+      "id": "eew_emergency_kit",
+      "text": "抓取应急包背在身上",
+      "time_cost": 4,
+      "effects": { "panic": -5, "stamina": -5 },
+      "condition": "indoor",
+      "once": true,
+      "note": "获得应急包"
+    },
+    {
+      "id": "eew_warn_others",
+      "text": "大声提醒周围的人避险",
+      "time_cost": 2,
+      "effects": { "panic": 5, "stamina": -3 },
+      "condition": "any",
+      "once": true
+    },
+    {
+      "id": "eew_shoes",
+      "text": "迅速穿上鞋子",
+      "time_cost": 3,
+      "effects": { "stamina": -2 },
+      "condition": "indoor",
+      "once": true,
+      "note": "保护脚部免受碎玻璃伤害"
+    },
+    {
+      "id": "eew_open_door",
+      "text": "打开房门确保逃生通道畅通",
+      "time_cost": 3,
+      "effects": { "panic": -5, "stamina": -5 },
+      "condition": "indoor",
+      "once": true
+    },
+    {
+      "id": "eew_turn_off_gas",
+      "text": "关闭煤气总阀",
+      "time_cost": 4,
+      "effects": { "panic": -5, "stamina": -5 },
+      "condition": "indoor",
+      "once": true
+    },
+    {
+      "id": "eew_open_space",
+      "text": "跑到附近的开阔空地",
+      "time_cost": 8,
+      "effects": { "panic": -20, "stamina": -20 },
+      "condition": "outdoor",
+      "once": true
+    },
+    {
+      "id": "eew_away_building",
+      "text": "远离建筑外墙和广告牌",
+      "time_cost": 5,
+      "effects": { "panic": -10, "stamina": -8 },
+      "condition": "outdoor",
+      "once": true
+    },
+    {
+      "id": "eew_crouch_outdoor",
+      "text": "原地蹲下，用手护住头部",
+      "time_cost": 1,
+      "effects": { "panic": -5 },
+      "condition": "outdoor",
+      "once": true
+    },
+    {
+      "id": "eew_stay_calm",
+      "text": "深呼吸，保持冷静",
+      "time_cost": 2,
+      "effects": { "panic": -10 },
+      "condition": "any",
+      "once": false
+    },
+    {
+      "id": "eew_look_around",
+      "text": "快速观察周围环境，确认逃生路线",
+      "time_cost": 2,
+      "effects": { "panic": -5, "stamina": -1 },
+      "condition": "any",
+      "once": true
+    },
+    {
+      "id": "eew_phone_flashlight",
+      "text": "打开手机手电筒",
+      "time_cost": 2,
+      "effects": { "panic": -3, "stamina": -1 },
+      "condition": "any",
+      "once": true,
+      "note": "准备照明"
+    },
+    {
+      "id": "eew_hold_railing",
+      "text": "抓紧身边固定物",
+      "time_cost": 1,
+      "effects": { "panic": -5 },
+      "condition": "any",
+      "once": true
+    }
+  ]
+}

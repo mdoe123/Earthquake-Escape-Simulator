@@ -1,0 +1,12 @@
+{
+  "name": "earthquake-escape-simulator",
+  "version": "1.0.0",
+  "description": "地震逃生模拟器",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js"
+  },
+  "dependencies": {
+    "sqlite3": "^6.0.1"
+  }
+}

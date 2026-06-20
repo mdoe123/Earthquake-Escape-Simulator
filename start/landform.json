@@ -1,0 +1,40 @@
+{
+  "ids": {
+    "Basin": "盆地",
+    "Plain": "平原",
+    "Karst": "喀斯特",
+    "LoessPlateau": "黄土高原",
+    "Coast": "海岸",
+    "alluvialfan": "冲积扇"
+  },
+  "Basin": {
+    "id": 1,
+    "title": "盆地",
+    "description": "四周高、中间低的盆状地形。地震波易聚焦放大，震感较强。"
+  },
+  "Plain": {
+    "id": 2,
+    "title": "平原",
+    "description": "地势平坦开阔的广阔地区。地震波传播衰减较慢，影响范围广。"
+  },
+  "Karst": {
+    "id": 3,
+    "title": "喀斯特",
+    "description": "石灰岩等可溶性岩石经溶蚀形成的地貌。可能存在地下溶洞，地震时易塌陷。"
+  },
+  "LoessPlateau": {
+    "id": 4,
+    "title": "黄土高原",
+    "description": "黄土覆盖的台地或丘陵。土质疏松，地震时易发生滑坡、崩塌。"
+  },
+  "Coast": {
+    "id": 5,
+    "title": "海岸",
+    "description": "陆地与海洋交界地带。可能受海啸威胁，地震时需注意远离海岸线。"
+  },
+  "alluvialfan": {
+    "id": 6,
+    "title": "冲积扇",
+    "description": "河流出山口处形成的扇形堆积地貌。土质松软，地震时可能存在砂土液化风险。"
+  }
+}

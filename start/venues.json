@@ -1,0 +1,62 @@
+{
+  "ids": {
+    "1": "家中",
+    "2": "办公室",
+    "3": "学校",
+    "4": "商场",
+    "5": "街道",
+    "6": "公园",
+    "7": "地铁站",
+    "8": "工厂"
+  },
+  "venues": [
+    {
+      "id": 1, "name": "家中", "indoor": true,
+      "floor_range": [1, 20],
+      "building_structures": [2, 3, 5, 6],
+      "description": "住宅楼内，可能是老旧小区或高层公寓"
+    },
+    {
+      "id": 2, "name": "办公室", "indoor": true,
+      "floor_range": [1, 30],
+      "building_structures": [2, 5, 6, 7],
+      "description": "办公楼内，通常为框架或剪力墙结构"
+    },
+    {
+      "id": 3, "name": "学校", "indoor": true,
+      "floor_range": [1, 6],
+      "building_structures": [2, 3, 5],
+      "description": "教学楼内，人员密集"
+    },
+    {
+      "id": 4, "name": "商场", "indoor": true,
+      "floor_range": [1, 5],
+      "building_structures": [1, 2, 5],
+      "description": "商业建筑内，空间开阔"
+    },
+    {
+      "id": 5, "name": "街道", "indoor": false,
+      "floor_range": [0, 0],
+      "building_structures": [],
+      "description": "室外街道，需注意坠物和地面裂缝"
+    },
+    {
+      "id": 6, "name": "公园", "indoor": false,
+      "floor_range": [0, 0],
+      "building_structures": [],
+      "description": "室外公园，相对开阔安全"
+    },
+    {
+      "id": 7, "name": "地铁站", "indoor": true,
+      "floor_range": [-3, -1],
+      "building_structures": [2, 6],
+      "description": "地下空间，需注意坍塌和涌水"
+    },
+    {
+      "id": 8, "name": "工厂", "indoor": true,
+      "floor_range": [1, 3],
+      "building_structures": [1, 2, 5],
+      "description": "工业厂房，可能有危险化学品"
+    }
+  ]
+}

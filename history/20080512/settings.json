@@ -1,0 +1,18 @@
+{
+  "start_time": "2008-05-12T14:25:00+08:00",
+  "end_time": "2008-05-14T14:30:00+08:00",
+  "default_speed": 10,
+  "map_center_lat": 31.5,
+  "map_center_lon": 104.5,
+  "map_zoom": 6,
+  "earthquake": {
+    "name": "汶川地震",
+    "date": "2008-05-12",
+    "magnitude": 8.0,
+    "depth": 14,
+    "fault": "reverse",
+    "epicenter_lat": 31.0,
+    "epicenter_lon": 103.4,
+    "location": "中国四川省阿坝藏族羌族自治州汶川县"
+  }
+}
