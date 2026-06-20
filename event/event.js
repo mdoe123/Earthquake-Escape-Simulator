@@ -111,6 +111,43 @@ function applyEffects(state, effects) {
   return state;
 }
 
+// ==================== 变量条件辅助 ====================
+
+/**
+ * 按点号路径从对象中取值，如 "stats.stamina" 或 "limbs.head.hp"
+ * @param {Object} obj - 根对象
+ * @param {string} path - 点号分隔的路径
+ * @returns {*} 值，找不到返回 undefined
+ */
+function getValueByPath(obj, path) {
+  const parts = path.split('.');
+  let current = obj;
+  for (const p of parts) {
+    if (current === null || current === undefined) return undefined;
+    current = current[p];
+  }
+  return current;
+}
+
+/**
+ * 比较两个值
+ * @param {number} a - 实际值
+ * @param {string} op - 操作符: >=, <=, >, <, ==, !=
+ * @param {number} b - 条件值
+ * @returns {boolean}
+ */
+function compareValue(a, op, b) {
+  switch (op) {
+    case '>=': return a >= b;
+    case '<=': return a <= b;
+    case '>':  return a > b;
+    case '<':  return a < b;
+    case '==': return a == b;
+    case '!=': return a != b;
+    default:   return false;
+  }
+}
+
 // ==================== 事件过滤 ====================
 
 function filterEvents(events, state) {
@@ -161,6 +198,13 @@ function filterEvents(events, state) {
     // 建筑要求
     if (ev.required_building && ev.required_building.length > 0) {
       if (!ev.required_building.includes(building)) return false;
+    }
+    // 变量数值条件
+    if (ev.required_vars && ev.required_vars.length > 0) {
+      for (const cond of ev.required_vars) {
+        const val = getValueByPath(state, cond.key);
+        if (val === undefined || !compareValue(val, cond.op, cond.value)) return false;
+      }
     }
     return true;
   });

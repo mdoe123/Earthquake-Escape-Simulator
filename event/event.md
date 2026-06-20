@@ -37,7 +37,8 @@
     "required_hobby": [],      // 爱好前置要求（玩家需拥有至少一个列表中的爱好），1=火车迷,2=业余无线电,3=救援队员,4=防震救灾
     "required_weather": [],    // 天气前置要求（当前天气需在列表中），可选值：HeavyRain,Blizzard,ColdWave,Typhoon,HighTemperature,None
     "required_landform": [],   // 地貌前置要求（当前地貌需在列表中），可选值：Basin,Plain,Karst,LoessPlateau,Coast,alluvialfan
-    "required_building": []    // 建筑结构前置要求（玩家所在建筑结构需在列表中），1=钢结构,2=钢筋混凝土,3=砌体(砖混),4=砖木,5=框架,6=剪力墙,7=框架-剪力墙
+    "required_building": [],   // 建筑结构前置要求（玩家所在建筑结构需在列表中），1=钢结构,2=钢筋混凝土,3=砌体(砖混),4=砖木,5=框架,6=剪力墙,7=框架-剪力墙
+    "required_vars": [],       // 变量数值条件，数组，每个条件含 key(变量路径)、op(操作符)、value(阈值)
   },
   ......
 ]
@@ -67,6 +68,62 @@
    - `startup` 与 `eew_received`：仅在开局事件选取流程中生效，常规回合过滤时忽略。
 3. 全部条件满足的事件保留进入候选池；任一条件不满足的事件被剔除。
 4. 候选池再交由后续选取逻辑（如 `pickStartupEvent` 或常规回合事件选取）决定最终触发的事件。
+
+### required_vars 变量数值条件
+
+`required_vars` 允许事件根据玩家状态中的**数值变量**来决定是否触发。它是一个数组，数组中每个条件都**必须同时满足**（AND 逻辑）。
+
+#### 数据结构
+
+```json
+"required_vars": [
+  { "key": "earthquakeIntensity", "op": ">=", "value": 7 },
+  { "key": "stats.stamina", "op": "<=", "value": 30 }
+]
+```
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `key` | string | 变量路径，支持点号嵌套（如 `stats.stamina`、`limbs.head.hp`） |
+| `op` | string | 操作符：`>=`、`<=`、`>`、`<`、`==`、`!=` |
+| `value` | number | 比较阈值 |
+
+#### 可用变量列表
+
+| key | 说明 | 范围 |
+|-----|------|------|
+| `earthquakeIntensity` | 地震烈度 | 0-12 |
+| `magnitude` | 震级 | 0-10+ |
+| `depth` | 震源深度(km) | 0-700 |
+| `distance` | 震中距(km) | 0+ |
+| `earthquakeDuration` | 震动持时(s) | 0+ |
+| `stats.stamina` | 体力 | 0-100 |
+| `stats.panic` | 恐慌度 | 0-100 |
+| `stats.health` | 健康度 | 0-100 |
+| `stats.life` | 生命值 | 0-100 |
+| `round` | 当前回合数 | 1+ |
+| `buildingHeight` | 建筑总层数 | 0+ |
+| `playerHeight` | 玩家所在楼层 | 0+ |
+
+#### 示例
+
+```json
+// 只在烈度≥7且玩家体力≤30时触发（震后极度疲惫场景）
+"required_vars": [
+  { "key": "earthquakeIntensity", "op": ">=", "value": 7 },
+  { "key": "stats.stamina", "op": "<=", "value": 30 }
+]
+
+// 只在恐慌度>60时触发（心理崩溃场景）
+"required_vars": [
+  { "key": "stats.panic", "op": ">", "value": 60 }
+]
+
+// 只在1楼时触发（便于逃生场景）
+"required_vars": [
+  { "key": "playerHeight", "op": "==", "value": 1 }
+]
+```
 
 ***
 

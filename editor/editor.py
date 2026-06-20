@@ -134,6 +134,7 @@ def build_tree(events):
             'required_weather': ev.get('required_weather', []),
             'required_landform': ev.get('required_landform', []),
             'required_building': ev.get('required_building', []),
+            'required_vars': ev.get('required_vars', []),
             'children': []
         }
         for child_id in children_map.get(ev['id'], []):
@@ -235,6 +236,7 @@ def api_add():
         'required_weather': data.get('required_weather', []),
         'required_landform': data.get('required_landform', []),
         'required_building': data.get('required_building', []),
+        'required_vars': data.get('required_vars', []),
         'illegal_preceding_id': data.get('illegal_preceding_id', []),
         'achievement': data.get('achievement'),
         'restricted_terrain': data.get('restricted_terrain', []),

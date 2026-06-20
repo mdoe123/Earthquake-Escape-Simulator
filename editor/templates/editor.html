@@ -131,6 +131,14 @@
     .checkbox-group input[type="checkbox"] { width: auto; margin: 0; accent-color: #58a6ff; }
     .checkbox-group label.checked { background: #1f6feb; border-color: #1f6feb; color: #fff; }
 
+    /* 变量条件行 */
+    .var-row {
+      display: flex; align-items: center; gap: 4px; margin-bottom: 4px;
+      background: #0d1117; border: 1px solid #21262d; border-radius: 4px; padding: 4px 6px;
+    }
+    .var-row select { width: auto; min-width: 80px; background: #161b22; border: 1px solid #30363d; color: #c9d1d9; border-radius: 3px; padding: 3px 6px; font-size: 11px; }
+    .var-row input[type="number"] { width: 70px; background: #161b22; border: 1px solid #30363d; color: #c9d1d9; border-radius: 3px; padding: 3px 6px; font-size: 11px; }
+
     /* 单选组 */
     .radio-group { display: flex; gap: 6px; }
     .radio-group label {
@@ -315,6 +323,11 @@
           </div>
         </div>
 
+        <div class="form-group">
+          <label>🔢 变量数值条件（全部满足才触发）<button class="btn btn-xs" onclick="addVarCondition()" style="margin-left:6px">+ 添加</button></label>
+          <div id="f-vars-box"></div>
+        </div>
+
         <div class="choices-header">
           <span>📌 选项列表</span>
           <button class="btn btn-sm btn-outline" onclick="addChoice()">+ 添加选项</button>
@@ -431,6 +444,24 @@ const OPTIONS = {
   ],
   eew: [
     { v: 'true', l: '接到预警' }, { v: 'false', l: '没接到预警' }, { v: 'any', l: '两者皆可' }
+  ],
+  vars: [
+    { v: 'earthquakeIntensity', l: '烈度' },
+    { v: 'magnitude', l: '震级' },
+    { v: 'depth', l: '深度(km)' },
+    { v: 'distance', l: '震中距(km)' },
+    { v: 'earthquakeDuration', l: '震动持时(s)' },
+    { v: 'stats.stamina', l: '体力' },
+    { v: 'stats.panic', l: '恐慌' },
+    { v: 'stats.health', l: '健康' },
+    { v: 'stats.life', l: '生命' },
+    { v: 'round', l: '回合数' },
+    { v: 'buildingHeight', l: '建筑层数' },
+    { v: 'playerHeight', l: '玩家所在楼层' }
+  ],
+  ops: [
+    { v: '>=', l: '≥' }, { v: '<=', l: '≤' }, { v: '>', l: '>' },
+    { v: '<', l: '<' }, { v: '==', l: '=' }, { v: '!=', l: '≠' }
   ]
 };
 
@@ -459,6 +490,48 @@ function getCheckboxValues(containerId) {
   // 数字类型 vs 字符串类型
   const isNumeric = container.id.includes('career') || container.id.includes('hobby') || container.id.includes('building');
   return Array.from(checked).map(c => isNumeric ? parseInt(c.value) : c.value);
+}
+
+// ==================== 变量条件编辑器 ====================
+function renderVarConditions(conditions) {
+  const container = document.getElementById('f-vars-box');
+  const list = conditions || [];
+  let html = '';
+  list.forEach((c, i) => {
+    html += '<div class="var-row">';
+    html += '<select onchange="updateVarCond(' + i + ', \'key\', this.value)">';
+    for (const v of OPTIONS.vars) {
+      html += '<option value="' + v.v + '"' + (c.key === v.v ? ' selected' : '') + '>' + v.l + '</option>';
+    }
+    html += '</select>';
+    html += '<select onchange="updateVarCond(' + i + ', \'op\', this.value)">';
+    for (const o of OPTIONS.ops) {
+      html += '<option value="' + o.v + '"' + (c.op === o.v ? ' selected' : '') + '>' + o.l + '</option>';
+    }
+    html += '</select>';
+    html += '<input type="number" value="' + (c.value !== undefined ? c.value : '') + '" placeholder="值" onchange="updateVarCond(' + i + ', \'value\', parseFloat(this.value))">';
+    html += '<button class="btn btn-xs btn-danger" onclick="removeVarCondition(' + i + ')">✕</button>';
+    html += '</div>';
+  });
+  container.innerHTML = html || '<div style="color:#8b949e;font-size:12px">无条件，点击上方"+"添加</div>';
+}
+
+function addVarCondition() {
+  const ev = eventMap[selectedId]; if (!ev) return;
+  if (!ev.required_vars) ev.required_vars = [];
+  ev.required_vars.push({ key: 'earthquakeIntensity', op: '>=', value: 0 });
+  renderVarConditions(ev.required_vars);
+}
+
+function removeVarCondition(index) {
+  const ev = eventMap[selectedId]; if (!ev) return;
+  ev.required_vars.splice(index, 1);
+  renderVarConditions(ev.required_vars);
+}
+
+function updateVarCond(index, field, val) {
+  const ev = eventMap[selectedId]; if (!ev || !ev.required_vars) return;
+  ev.required_vars[index][field] = val;
 }
 
 // ==================== 事件多选（标签+下拉） ====================
@@ -895,6 +968,9 @@ function selectEvent(id) {
   // 预警状态单选
   renderEewRadio(ev.eew_received);
 
+  // 变量条件
+  renderVarConditions(ev.required_vars || []);
+
   renderChoices(ev.choices || []);
 }
 
@@ -970,6 +1046,7 @@ async function saveCurrentEvent() {
   ev.required_landform = getCheckboxValues('f-req-landform-box');
   ev.required_building = getCheckboxValues('f-req-building-box');
   ev.eew_received = ev.startup ? getEewValue() : undefined;
+  ev.required_vars = ev.required_vars || [];
   const resp = await fetch('/api/event/save', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ev)
   });
