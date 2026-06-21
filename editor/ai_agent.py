@@ -78,6 +78,15 @@ def build_prompt(context, existing_events):
     stats = context.get('stats', {})
     event_history = context.get('eventHistory', [])
 
+    # 事件历史摘要（最多 10 条，含标题和选择）
+    history_lines = []
+    for h in (event_history or [])[:10]:
+        if isinstance(h, dict):
+            history_lines.append(f"  - {h.get('title', '?')}: 选择「{h.get('choice', '?')}」")
+        else:
+            history_lines.append(f"  - {h}")
+    history_str = "\n".join(history_lines) if history_lines else "  （无）"
+
     return f"""你是一个地震灾害逃生模拟器的内容作家。请根据当前游戏状态，生成一个符合格式的 JSON 事件。
 
 【当前游戏状态】
@@ -85,9 +94,11 @@ def build_prompt(context, existing_events):
 - 地貌：{terrain}
 - 天气：{weather}
 - 玩家状态：生命 {stats.get('life', 100)} | 体力 {stats.get('stamina', 100)} | 恐慌 {stats.get('panic', 0)} | 健康 {stats.get('health', 100)}
-- 已发生事件：{event_history[:10]}
 
-【已有事件】
+【事件历史（最近10条）】
+{history_str}
+
+【已有事件库（最多20条）】
 {existing_summary}
 
 【事件格式要求】
@@ -97,11 +108,12 @@ def build_prompt(context, existing_events):
 【要求】
 1. 事件要符合地震灾后场景，有真实感和沉浸感
 2. 根据当前地貌和天气调整事件内容
-3. 效果数值要合理，单次变化不超过 ±30
-4. 每个事件提供 2-3 个选项
-5. 不要设置 required_events、illegal_preceding_id、achievement、restricted_terrain、restricted_location、call_function，全部留空或 null
-6. next_event 全部设为 null
-7. 只返回 JSON，不要有任何其他文字"""
+3. 与事件历史保持剧情连贯，避免重复已有事件
+4. 效果数值要合理，单次变化不超过 ±30
+5. 每个事件提供 2-3 个选项
+6. 不要设置 required_events、illegal_preceding_id、achievement、restricted_terrain、restricted_location、call_function，全部留空或 null
+7. next_event 全部设为 null
+8. 只返回 JSON，不要有任何其他文字"""
 
 
 def call_ai_api(api_config, prompt):
@@ -240,7 +252,14 @@ def generate_event(api_config, context):
                 return {"success": True, "event": ev, "from_cache": True}
 
     # 调 AI API
-    existing_events = []  # 可传已有事件列表
+    # 加载已有事件库，为 AI 提供上下文
+    existing_events = []
+    try:
+        event_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'event', 'event.json')
+        with open(event_file, 'r', encoding='utf-8') as f:
+            existing_events = json.load(f)
+    except Exception:
+        pass
     prompt = build_prompt(context, existing_events)
     result = call_ai_api(api_config, prompt)
 

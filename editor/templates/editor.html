@@ -242,6 +242,108 @@
     #legend .lg-dot.root { border-color: #238636; }
     #legend .lg-dot.startup { border-color: #1f6feb; }
     #legend .lg-dot.limited { border-color: #da3633; }
+
+    /* 搜索栏 */
+    #search-box {
+      display: flex; align-items: center; gap: 4px; background: #0d1117;
+      border: 1px solid #30363d; border-radius: 4px; padding: 2px 6px;
+    }
+    #search-box input {
+      background: transparent; border: none; color: #c9d1d9; font-size: 12px;
+      width: 140px; outline: none; font-family: inherit;
+    }
+    #search-box .search-icon { font-size: 11px; color: #8b949e; }
+    #search-box .search-clear { cursor: pointer; color: #8b949e; font-size: 12px; padding: 0 2px; }
+    #search-box .search-clear:hover { color: #f85149; }
+    .node.search-match { border-color: #f0c674 !important; box-shadow: 0 0 0 2px rgba(240, 198, 116, 0.3); }
+    .node.search-hidden { opacity: 0.2; }
+
+    /* 小地图 */
+    #minimap {
+      position: absolute; bottom: 12px; right: 12px; width: 180px; height: 120px;
+      background: rgba(13, 17, 23, 0.92); border: 1px solid #30363d; border-radius: 6px;
+      z-index: 10; cursor: pointer; overflow: hidden;
+    }
+    #minimap canvas { width: 100%; height: 100%; display: block; }
+    #minimap .minimap-label {
+      position: absolute; top: 2px; left: 6px; font-size: 10px; color: #8b949e;
+      pointer-events: none;
+    }
+
+    /* 回收站面板 */
+    #trash-modal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.6); z-index: 1000; display: none;
+      align-items: center; justify-content: center;
+    }
+    #trash-modal.open { display: flex; }
+    .trash-dialog {
+      background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      width: 600px; max-width: 90vw; max-height: 70vh; display: flex; flex-direction: column;
+    }
+    .trash-dialog .trash-header {
+      padding: 12px 16px; border-bottom: 1px solid #30363d; font-weight: bold;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .trash-dialog .trash-body { flex: 1; overflow-y: auto; padding: 8px 16px; }
+    .trash-item {
+      background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+      padding: 8px 10px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
+    }
+    .trash-item .trash-id { color: #58a6ff; font-size: 11px; min-width: 50px; }
+    .trash-item .trash-title { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .trash-item .trash-time { color: #8b949e; font-size: 10px; }
+    .trash-dialog .trash-footer {
+      padding: 10px 16px; border-top: 1px solid #30363d; display: flex; gap: 8px; justify-content: flex-end;
+    }
+
+    /* 批量选择 */
+    .node.batch-selected { border-color: #a371f7; box-shadow: 0 0 0 2px rgba(163, 113, 247, 0.3); }
+    #batch-bar {
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+      background: #161b22; border: 1px solid #a371f7; border-radius: 6px;
+      padding: 6px 12px; display: none; gap: 8px; align-items: center; z-index: 20;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    #batch-bar.open { display: flex; }
+    #batch-bar .batch-info { font-size: 12px; color: #a371f7; }
+
+    /* 效果下拉选择 */
+    .effect-add-row { display: flex; gap: 4px; margin-top: 4px; align-items: center; }
+    .effect-add-row select { width: auto; min-width: 100px; background: #161b22; border: 1px solid #30363d; color: #c9d1d9; border-radius: 3px; padding: 3px 6px; font-size: 11px; }
+    .effect-add-row input { width: 60px; background: #161b22; border: 1px solid #30363d; color: #c9d1d9; border-radius: 3px; padding: 3px 6px; font-size: 11px; }
+    .effect-tag .effect-remove { cursor: pointer; opacity: 0.7; margin-left: 4px; }
+    .effect-tag .effect-remove:hover { opacity: 1; }
+
+    /* 快捷键提示 */
+    #shortcut-help {
+      position: absolute; top: 56px; right: 12px; background: rgba(22, 27, 34, 0.95);
+      border: 1px solid #30363d; border-radius: 6px; padding: 10px 14px; font-size: 11px;
+      z-index: 30; display: none; max-width: 240px;
+    }
+    #shortcut-help.open { display: block; }
+    #shortcut-help h4 { font-size: 12px; margin-bottom: 6px; color: #58a6ff; }
+    #shortcut-help .sc-row { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; color: #8b949e; }
+    #shortcut-help .sc-key { color: #c9d1d9; font-family: monospace; background: #0d1117; padding: 1px 5px; border-radius: 3px; border: 1px solid #30363d; }
+
+    /* 撤销删除 toast */
+    .toast.undo { background: #1f6feb; cursor: pointer; }
+    .toast.undo:hover { background: #388bfd; }
+
+    /* 连线手柄 */
+    .node-connect-handle {
+      position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+      width: 12px; height: 12px; background: #58a6ff; border: 2px solid #0d1117;
+      border-radius: 50%; cursor: crosshair; z-index: 5; opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .node:hover .node-connect-handle { opacity: 1; }
+    .node-connect-handle:hover { background: #f0883e; transform: translateX(-50%) scale(1.3); }
+    #connect-line {
+      position: absolute; pointer-events: none; z-index: 50; display: none;
+    }
+    #connect-line.show { display: block; }
+    .node.connect-target { border-color: #f0c674 !important; box-shadow: 0 0 0 3px rgba(240, 198, 116, 0.4); }
   </style>
 </head>
 <body>
@@ -254,10 +356,36 @@
   <button class="btn btn-sm btn-outline" onclick="autoLayout()">⟳ 自动布局</button>
   <button class="btn btn-sm btn-outline" onclick="saveLayout()">💾 保存布局</button>
   <button class="btn btn-sm btn-outline" onclick="fitView()">⊡ 适应视图</button>
+  <div id="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="搜索 ID/标题..." oninput="onSearch(this.value)">
+    <span class="search-clear" onclick="clearSearch()" id="search-clear" style="display:none">✕</span>
+  </div>
+  <button class="btn btn-sm btn-outline" onclick="openTrashModal()">🗑 回收站</button>
+  <button class="btn btn-sm btn-outline" onclick="toggleShortcutHelp()">⌨ 快捷键</button>
   <div class="spacer"></div>
   <button class="btn btn-xs btn-outline" onclick="zoomBy(-0.1)">−</button>
   <span class="zoom-info" id="zoom-info">100%</span>
   <button class="btn btn-xs btn-outline" onclick="zoomBy(0.1)">+</button>
+</div>
+
+<!-- 批量操作栏 -->
+<div id="batch-bar">
+  <span class="batch-info" id="batch-info">已选 0 个</span>
+  <button class="btn btn-sm btn-danger" onclick="batchDelete()">批量删除</button>
+  <button class="btn btn-sm btn-outline" onclick="clearBatchSelection()">取消</button>
+</div>
+
+<!-- 快捷键提示 -->
+<div id="shortcut-help">
+  <h4>⌨ 快捷键</h4>
+  <div class="sc-row"><span>保存当前事件</span><span class="sc-key">Ctrl+S</span></div>
+  <div class="sc-row"><span>复制当前事件</span><span class="sc-key">Ctrl+D</span></div>
+  <div class="sc-row"><span>删除当前事件</span><span class="sc-key">Delete</span></div>
+  <div class="sc-row"><span>搜索事件</span><span class="sc-key">Ctrl+F</span></div>
+  <div class="sc-row"><span>适应视图</span><span class="sc-key">F</span></div>
+  <div class="sc-row"><span>批量选择</span><span class="sc-key">Shift+点击</span></div>
+  <div class="sc-row"><span>取消选中</span><span class="sc-key">Esc</span></div>
 </div>
 
 <!-- 主区域 -->
@@ -267,6 +395,7 @@
     <div id="canvas-viewport">
       <div id="canvas-world">
         <svg id="canvas-svg"></svg>
+        <svg id="connect-line"><line x1="0" y1="0" x2="0" y2="0" stroke="#f0883e" stroke-width="2" stroke-dasharray="5 3"/></svg>
         <div id="nodes-layer"></div>
       </div>
     </div>
@@ -276,6 +405,10 @@
       <div class="lg-row"><span class="lg-dot root"></span> 根事件</div>
       <div class="lg-row"><span class="lg-dot startup"></span> 开局事件</div>
       <div class="lg-row"><span class="lg-dot limited"></span> 限时事件</div>
+    </div>
+    <div id="minimap">
+      <div class="minimap-label">小地图</div>
+      <canvas id="minimap-canvas" width="180" height="120"></canvas>
     </div>
   </div>
 
@@ -395,6 +528,10 @@
         <label>健康</label>
         <input type="number" id="ctx-health" value="90" min="0" max="100">
       </div>
+      <div class="form-group">
+        <label>事件历史（每行一条，格式：标题|选择）</label>
+        <textarea id="ctx-history" rows="3" placeholder="例如：&#10;家中震动|躲到桌下&#10;余震来袭|继续躲藏" style="font-size:11px;min-height:48px"></textarea>
+      </div>
       <button class="btn" onclick="generateAIEvent()" style="width:100%;margin-top:6px">🚀 AI 生成事件</button>
       <div class="debug-result" id="gen-result" style="display:none"></div>
     </div>
@@ -412,6 +549,23 @@
   </div>
 </div>
 
+<!-- 回收站弹窗 -->
+<div id="trash-modal" onclick="if(event.target===this)closeTrashModal()">
+  <div class="trash-dialog">
+    <div class="trash-header">
+      <span>🗑 回收站（软删除事件）</span>
+      <button class="btn btn-xs btn-outline" onclick="closeTrashModal()">✕</button>
+    </div>
+    <div class="trash-body" id="trash-body">
+      <p style="font-size:12px;color:#8b949e">加载中...</p>
+    </div>
+    <div class="trash-footer">
+      <button class="btn btn-sm btn-danger" onclick="clearAllTrash()">清空回收站</button>
+      <button class="btn btn-sm btn-outline" onclick="closeTrashModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -421,6 +575,8 @@ let eventMap = {};
 let layout = {};        // { "1001": {x, y}, ... }
 let selectedId = null;
 let showAllEvents = false;  // 默认只看根事件，避免连线过密
+let batchSelectedIds = new Set();  // 批量选择
+let searchQuery = '';   // 搜索关键词
 
 // 视图变换
 let viewScale = 1;
@@ -428,6 +584,20 @@ let viewX = 0, viewY = 0;
 
 const NODE_W = 200;
 const NODE_H = 80;
+
+// 效果键名枚举（用于下拉选择）
+const EFFECT_KEYS = [
+  { v: 'stamina', l: '体力' },
+  { v: 'panic', l: '恐慌' },
+  { v: 'health', l: '健康' },
+  { v: 'life', l: '生命' },
+  { v: 'limb_head_hp', l: '头部HP' },
+  { v: 'limb_body_hp', l: '躯干HP' },
+  { v: 'limb_leftArm_hp', l: '左臂HP' },
+  { v: 'limb_rightArm_hp', l: '右臂HP' },
+  { v: 'limb_leftLeg_hp', l: '左腿HP' },
+  { v: 'limb_rightLeg_hp', l: '右腿HP' }
+];
 
 // ==================== 枚举选项 ====================
 const OPTIONS = {
@@ -626,9 +796,13 @@ function getEewValue() {
 
 // 返回当前应显示的事件列表
 function getVisibleEvents() {
-  if (showAllEvents) return allEvents;
-  // 只看根事件：required_events 为空
-  return allEvents.filter(e => !e.required_events || e.required_events.length === 0);
+  let list = allEvents;
+  if (!showAllEvents) {
+    // 只看根事件：required_events 为空
+    list = list.filter(e => !e.required_events || e.required_events.length === 0);
+  }
+  // 搜索过滤（不隐藏，只标记）
+  return list;
 }
 
 function toggleFilter() {
@@ -637,6 +811,40 @@ function toggleFilter() {
   renderNodes();
   renderEdges();
   fitView();
+}
+
+// ==================== 搜索 ====================
+function onSearch(val) {
+  searchQuery = val.trim().toLowerCase();
+  document.getElementById('search-clear').style.display = searchQuery ? '' : 'none';
+  renderNodes();
+  renderEdges();
+  renderMinimap();
+  // 自动切换到"显示全部"以便搜索所有事件
+  if (searchQuery && !showAllEvents) {
+    showAllEvents = true;
+    document.getElementById('btn-filter').textContent = '显示全部';
+    renderNodes();
+    renderEdges();
+    fitView();
+  }
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  searchQuery = '';
+  document.getElementById('search-clear').style.display = 'none';
+  renderNodes();
+  renderEdges();
+  renderMinimap();
+}
+
+function isSearchMatch(ev) {
+  if (!searchQuery) return true;
+  const idStr = String(ev.id);
+  const title = (ev.title || '').toLowerCase();
+  const text = (ev.text || '').toLowerCase();
+  return idStr.includes(searchQuery) || title.includes(searchQuery) || text.includes(searchQuery);
 }
 
 // ==================== 初始化 ====================
@@ -680,6 +888,7 @@ async function refreshEvents() {
   }
   renderNodes();
   renderEdges();
+  renderMinimap();
   if (selectedId) selectEvent(selectedId);
 }
 
@@ -688,6 +897,7 @@ function applyTransform() {
   const world = document.getElementById('canvas-world');
   world.style.transform = `translate(${viewX}px, ${viewY}px) scale(${viewScale})`;
   document.getElementById('zoom-info').textContent = Math.round(viewScale * 100) + '%';
+  renderMinimap();
 }
 
 function zoomBy(delta) {
@@ -798,9 +1008,16 @@ function renderNodes() {
     const isRoot = !ev.required_events || ev.required_events.length === 0;
     const cls = ['node'];
     if (selectedId === ev.id) cls.push('selected');
+    if (batchSelectedIds.has(ev.id)) cls.push('batch-selected');
     if (isRoot) cls.push('root');
     if (ev.startup) cls.push('startup');
     if (ev.event === 'limited') cls.push('limited');
+    // 搜索匹配高亮
+    const match = isSearchMatch(ev);
+    if (searchQuery) {
+      if (match) cls.push('search-match');
+      else cls.push('search-hidden');
+    }
 
     const choices = ev.choices || [];
     const nextCount = choices.filter(c => c.next_event).length;
@@ -811,13 +1028,15 @@ function renderNodes() {
     if (ev.event === 'limited') badges += '<span class="node-badge limited">限时</span>';
 
     html += `<div class="${cls.join(' ')}" data-id="${ev.id}" style="left:${p.x}px;top:${p.y}px" `
-      + `onmousedown="onNodeMouseDown(event, ${ev.id})" onclick="selectEvent(${ev.id})">`;
+      + `onmousedown="onNodeMouseDown(event, ${ev.id})" onclick="onNodeClick(event, ${ev.id})">`;
     html += `<div class="node-head"><span class="node-id">#${ev.id}</span>${badges}</div>`;
     html += `<div class="node-title">${escHtml(ev.title || '未命名')}</div>`;
     html += `<div class="node-meta">T${ev.time || 0} · 选项 ${choices.length}` + (nextCount ? ` · <span class="node-choices-count">→${nextCount}</span></div>` : '</div>');
+    html += `<div class="node-connect-handle" title="拖拽到其他节点建立前置关系" onmousedown="startConnect(event, ${ev.id})"></div>`;
     html += '</div>';
   }
   layer.innerHTML = html;
+  updateBatchBar();
 }
 
 // ==================== 连线渲染 ====================
@@ -897,9 +1116,151 @@ function onNodeMouseDown(e, id) {
     startMouseX: e.clientX,
     startMouseY: e.clientY,
     startNodeX: p.x,
-    startNodeY: p.y
+    startNodeY: p.y,
+    moved: false
   };
+  // Shift+点击进入批量选择模式（不立即选中，等 mouseup 判断是否拖动）
+  if (!e.shiftKey) selectEvent(id);
+}
+
+function onNodeClick(e, id) {
+  // Shift+点击：批量选择切换
+  if (e.shiftKey) {
+    if (batchSelectedIds.has(id)) batchSelectedIds.delete(id);
+    else batchSelectedIds.add(id);
+    renderNodes();
+    e.stopPropagation();
+    return;
+  }
+  // 普通点击：清除批量选择
+  if (batchSelectedIds.size > 0) {
+    batchSelectedIds.clear();
+    renderNodes();
+  }
   selectEvent(id);
+}
+
+function updateBatchBar() {
+  const bar = document.getElementById('batch-bar');
+  if (batchSelectedIds.size > 0) {
+    bar.classList.add('open');
+    document.getElementById('batch-info').textContent = `已选 ${batchSelectedIds.size} 个`;
+  } else {
+    bar.classList.remove('open');
+  }
+}
+
+function clearBatchSelection() {
+  batchSelectedIds.clear();
+  renderNodes();
+}
+
+async function batchDelete() {
+  if (batchSelectedIds.size === 0) return;
+  if (!confirm(`确定将 ${batchSelectedIds.size} 个事件移入回收站？`)) return;
+  const ids = Array.from(batchSelectedIds);
+  for (const id of ids) {
+    await fetch('/api/event/delete/' + id, { method: 'POST' });
+    delete layout[String(id)];
+  }
+  batchSelectedIds.clear();
+  selectedId = null;
+  await refreshEvents();
+  deselect();
+  saveLayout(true);
+  showToast(`已删除 ${ids.length} 个事件（可从回收站恢复）`);
+}
+
+// ==================== 连线手动建立 ====================
+let connecting = null;  // { fromId, ... }
+function startConnect(e, fromId) {
+  e.stopPropagation();
+  e.preventDefault();
+  const p = layout[String(fromId)];
+  if (!p) return;
+  const panel = document.getElementById('canvas-panel');
+  const rect = panel.getBoundingClientRect();
+  // 起点在节点底部中心（world 坐标）
+  const startX = p.x + NODE_W / 2;
+  const startY = p.y + NODE_H;
+  connecting = { fromId, startX, startY };
+  const lineSvg = document.getElementById('connect-line');
+  lineSvg.classList.add('show');
+  // 设置 SVG 起点位置（相对 world）
+  lineSvg.style.left = '0';
+  lineSvg.style.top = '0';
+  lineSvg.style.width = '100%';
+  lineSvg.style.height = '100%';
+  lineSvg.style.position = 'absolute';
+  lineSvg.style.pointerEvents = 'none';
+  lineSvg.style.overflow = 'visible';
+  const line = lineSvg.querySelector('line');
+  line.setAttribute('x1', startX);
+  line.setAttribute('y1', startY);
+  line.setAttribute('x2', startX);
+  line.setAttribute('y2', startY);
+}
+
+window.addEventListener('mousemove', e => {
+  if (!connecting) return;
+  const panel = document.getElementById('canvas-panel');
+  const rect = panel.getBoundingClientRect();
+  const sx = e.clientX - rect.left;
+  const sy = e.clientY - rect.top;
+  const wx = (sx - viewX) / viewScale;
+  const wy = (sy - viewY) / viewScale;
+  const line = document.getElementById('connect-line').querySelector('line');
+  line.setAttribute('x2', wx);
+  line.setAttribute('y2', wy);
+  // 高亮目标节点
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('connect-target'));
+  const target = document.elementFromPoint(e.clientX, e.clientY);
+  const targetNode = target?.closest('.node');
+  if (targetNode && parseInt(targetNode.dataset.id) !== connecting.fromId) {
+    targetNode.classList.add('connect-target');
+  }
+});
+
+window.addEventListener('mouseup', e => {
+  if (!connecting) return;
+  const target = document.elementFromPoint(e.clientX, e.clientY);
+  const targetNode = target?.closest('.node');
+  document.querySelectorAll('.node').forEach(n => n.classList.remove('connect-target'));
+  document.getElementById('connect-line').classList.remove('show');
+  if (targetNode) {
+    const toId = parseInt(targetNode.dataset.id);
+    if (toId !== connecting.fromId) {
+      completeConnect(connecting.fromId, toId);
+    }
+  }
+  connecting = null;
+});
+
+async function completeConnect(fromId, toId) {
+  // fromId 是前置事件，toId 是后续事件
+  // 即 toId.required_events 添加 fromId
+  const ev = eventMap[toId];
+  if (!ev) return;
+  ev.required_events = ev.required_events || [];
+  if (ev.required_events.includes(fromId)) {
+    showToast('该前置关系已存在');
+    return;
+  }
+  ev.required_events.push(fromId);
+  // 保存
+  const resp = await fetch('/api/event/save', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ev)
+  });
+  const data = await resp.json();
+  if (data.success) {
+    await refreshEvents();
+    if (selectedId === toId) selectEvent(toId);
+    showToast(`已建立连线: #${fromId} → #${toId}`);
+  } else {
+    showToast('建立连线失败: ' + (data.error || ''), true);
+    // 回滚
+    ev.required_events = ev.required_events.filter(r => r !== fromId);
+  }
 }
 
 window.addEventListener('mousemove', e => {
@@ -1004,9 +1365,19 @@ function renderChoices(choices) {
     for (const k of Object.keys(effects)) {
       const v = effects[k];
       const cls = typeof v === 'number' ? (v < 0 ? 'neg' : 'pos') : '';
-      html += '<span class="effect-tag ' + cls + '">' + k + ': ' + v + '</span>';
+      const label = EFFECT_KEYS.find(ek => ek.v === k)?.l || k;
+      html += '<span class="effect-tag ' + cls + '">' + label + ': ' + v + '<span class="effect-remove" onclick="removeEffect(' + i + ', \'' + k + '\')">✕</span></span>';
     }
-    html += ' <button class="btn btn-xs btn-outline" onclick="addEffect(' + i + ')">+ 效果</button>';
+    // 效果添加行（下拉选择）
+    html += '<div class="effect-add-row">';
+    html += '<select id="effect-key-' + i + '">';
+    for (const ek of EFFECT_KEYS) {
+      html += '<option value="' + ek.v + '">' + ek.l + '</option>';
+    }
+    html += '</select>';
+    html += '<input type="number" id="effect-val-' + i + '" value="0" placeholder="值">';
+    html += '<button class="btn btn-xs" onclick="addEffect(' + i + ')">+ 添加</button>';
+    html += '</div>';
     html += '</div></div>';
   });
   document.getElementById('choices-container').innerHTML = html || '<p style="font-size:12px;color:#8b949e">暂无选项</p>';
@@ -1032,11 +1403,19 @@ function updateChoiceNext(idx, val) {
 }
 function addEffect(choiceIdx) {
   const ev = eventMap[selectedId]; if (!ev || !ev.choices[choiceIdx]) return;
-  const key = prompt('输入效果键名（如 stamina, limb_head_hp）:');
-  if (!key) return;
-  const val = prompt('输入数值:', '0'); if (val === null) return;
+  const keySel = document.getElementById('effect-key-' + choiceIdx);
+  const valInput = document.getElementById('effect-val-' + choiceIdx);
+  const key = keySel.value;
+  const val = parseInt(valInput.value) || 0;
   ev.choices[choiceIdx].effects = ev.choices[choiceIdx].effects || {};
-  ev.choices[choiceIdx].effects[key] = parseInt(val);
+  ev.choices[choiceIdx].effects[key] = val;
+  renderChoices(ev.choices);
+}
+
+function removeEffect(choiceIdx, key) {
+  const ev = eventMap[selectedId];
+  if (!ev || !ev.choices[choiceIdx] || !ev.choices[choiceIdx].effects) return;
+  delete ev.choices[choiceIdx].effects[key];
   renderChoices(ev.choices);
 }
 
@@ -1069,7 +1448,7 @@ async function saveCurrentEvent() {
   const data = await resp.json();
   if (data.success) {
     await refreshEvents(); showToast('保存成功');
-  } else { showToast('保存失败', true); }
+  } else { showToast('保存失败: ' + (data.error || ''), true); }
 }
 function parseIdList(str) { if (!str.trim()) return []; return str.split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n)); }
 function parseStrList(str) { if (!str.trim()) return []; return str.split(',').map(s => s.trim()).filter(s => s); }
@@ -1098,6 +1477,8 @@ async function addChildEvent() {
     selectEvent(data.id);
     saveLayout(true);
     showToast('子事件已创建');
+  } else {
+    showToast('创建失败: ' + (data.error || ''), true);
   }
 }
 
@@ -1121,6 +1502,8 @@ async function addRootEventAt(wx, wy) {
     selectEvent(data.id);
     saveLayout(true);
     showToast('根事件已创建');
+  } else {
+    showToast('创建失败: ' + (data.error || ''), true);
   }
 }
 
@@ -1136,21 +1519,114 @@ async function duplicateEvent() {
     selectEvent(data.id);
     saveLayout(true);
     showToast('已复制');
+  } else {
+    showToast('复制失败: ' + (data.error || ''), true);
   }
 }
 
 async function deleteEvent() {
-  if (!confirm('确定删除事件 #' + selectedId + '？相关连线也会被移除。')) return;
-  const resp = await fetch('/api/event/delete/' + selectedId, { method: 'POST' });
+  if (!selectedId) return;
+  const idToDelete = selectedId;
+  if (!confirm('确定删除事件 #' + idToDelete + '？\n事件将移入回收站，可随时恢复。')) return;
+  const resp = await fetch('/api/event/delete/' + idToDelete, { method: 'POST' });
   const data = await resp.json();
   if (data.success) {
-    delete layout[String(selectedId)];
+    delete layout[String(idToDelete)];
     selectedId = null;
     await refreshEvents();
     deselect();
     saveLayout(true);
-    showToast('已删除');
+    showUndoToast('已移入回收站', idToDelete);
   }
+}
+
+// 撤销删除 toast（点击恢复）
+let undoTimer = null;
+function showUndoToast(msg, deletedId) {
+  const t = document.getElementById('toast');
+  t.textContent = msg + '（点击撤销）';
+  t.className = 'toast undo show';
+  t.onclick = async () => {
+    const r = await fetch('/api/event/restore/' + deletedId, { method: 'POST' });
+    const d = await r.json();
+    if (d.success) {
+      await refreshEvents();
+      selectEvent(deletedId);
+      showToast('已恢复');
+    } else {
+      showToast('恢复失败: ' + (d.error || ''), true);
+    }
+    t.className = 'toast';
+    t.onclick = null;
+    if (undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+  };
+  if (undoTimer) clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => {
+    t.className = 'toast';
+    t.onclick = null;
+  }, 5000);
+}
+
+// ==================== 回收站管理 ====================
+async function openTrashModal() {
+  document.getElementById('trash-modal').classList.add('open');
+  await refreshTrash();
+}
+
+function closeTrashModal() {
+  document.getElementById('trash-modal').classList.remove('open');
+}
+
+async function refreshTrash() {
+  try {
+    const resp = await fetch('/api/event/trash');
+    const data = await resp.json();
+    const body = document.getElementById('trash-body');
+    if (!data.trash || data.trash.length === 0) {
+      body.innerHTML = '<p style="font-size:12px;color:#8b949e;text-align:center;padding:20px">回收站为空</p>';
+      return;
+    }
+    let html = '';
+    for (const t of data.trash) {
+      const dt = t.deleted_at ? new Date(t.deleted_at).toLocaleString('zh-CN') : '';
+      html += `<div class="trash-item">`;
+      html += `<span class="trash-id">#${t.id}</span>`;
+      html += `<span class="trash-title">${escHtml(t.title)}</span>`;
+      html += `<span class="trash-time">${dt}</span>`;
+      html += `<button class="btn btn-xs" onclick="restoreFromTrash(${t.id})">恢复</button>`;
+      html += `<button class="btn btn-xs btn-danger" onclick="purgeFromTrash(${t.id})">彻底删除</button>`;
+      html += `</div>`;
+    }
+    body.innerHTML = html;
+  } catch (e) {
+    document.getElementById('trash-body').innerHTML = '<p style="color:#f85149">加载失败: ' + e.message + '</p>';
+  }
+}
+
+async function restoreFromTrash(id) {
+  const resp = await fetch('/api/event/restore/' + id, { method: 'POST' });
+  const data = await resp.json();
+  if (data.success) {
+    await refreshEvents();
+    await refreshTrash();
+    showToast('已恢复事件 #' + id);
+  } else {
+    showToast('恢复失败: ' + (data.error || ''), true);
+  }
+}
+
+async function purgeFromTrash(id) {
+  if (!confirm('彻底删除后无法恢复，确定？')) return;
+  await fetch('/api/event/purge/' + id, { method: 'POST' });
+  await refreshTrash();
+  showToast('已彻底删除');
+}
+
+async function clearAllTrash() {
+  if (!confirm('确定清空回收站？所有事件将无法恢复。')) return;
+  await fetch('/api/event/trash/clear', { method: 'POST' });
+  await refreshTrash();
+  showToast('回收站已清空');
 }
 
 // ==================== 布局保存 ====================
@@ -1212,7 +1688,7 @@ async function generateAIEvent() {
       panic: parseInt(document.getElementById('ctx-panic').value) || 0,
       health: parseInt(document.getElementById('ctx-health').value) || 100
     },
-    eventHistory: []
+    eventHistory: parseEventHistory(document.getElementById('ctx-history').value)
   };
 
   try {
@@ -1289,12 +1765,142 @@ async function clearCache() {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveCurrentEvent(); }
+  // 输入框中不触发快捷键（除了 Ctrl+S/Ctrl+F/Ctrl+D）
+  const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+  if (e.ctrlKey && e.key === 's') { e.preventDefault(); saveCurrentEvent(); return; }
+  if (e.ctrlKey && e.key === 'f') {
+    e.preventDefault();
+    document.getElementById('search-input').focus();
+    return;
+  }
+  if (e.ctrlKey && e.key === 'd') {
+    e.preventDefault();
+    if (selectedId) duplicateEvent();
+    return;
+  }
+  if (inInput) return;
+  if (e.key === 'Delete') {
+    if (batchSelectedIds.size > 0) batchDelete();
+    else if (selectedId) deleteEvent();
+  } else if (e.key === 'Escape') {
+    if (batchSelectedIds.size > 0) clearBatchSelection();
+    else deselect();
+  } else if (e.key === 'f' || e.key === 'F') {
+    fitView();
+  }
 });
+
+function toggleShortcutHelp() {
+  document.getElementById('shortcut-help').classList.toggle('open');
+}
+
+// ==================== 小地图 ====================
+function renderMinimap() {
+  const canvas = document.getElementById('minimap-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const visible = getVisibleEvents();
+  if (visible.length === 0) return;
+  // 计算所有节点边界
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const ev of visible) {
+    const p = layout[String(ev.id)];
+    if (!p) continue;
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x + NODE_W);
+    maxY = Math.max(maxY, p.y + NODE_H);
+  }
+  if (minX === Infinity) return;
+  const pad = 10;
+  const w = maxX - minX, h = maxY - minY;
+  const scale = Math.min((W - pad * 2) / w, (H - pad * 2) / h);
+  const offX = pad + (W - pad * 2 - w * scale) / 2 - minX * scale;
+  const offY = pad + (H - pad * 2 - h * scale) / 2 - minY * scale;
+  // 画节点
+  for (const ev of visible) {
+    const p = layout[String(ev.id)];
+    if (!p) continue;
+    const x = p.x * scale + offX;
+    const y = p.y * scale + offY;
+    const nw = NODE_W * scale, nh = NODE_H * scale;
+    const isRoot = !ev.required_events || ev.required_events.length === 0;
+    ctx.fillStyle = isRoot ? '#238636' : (ev.startup ? '#1f6feb' : '#30363d');
+    ctx.fillRect(x, y, Math.max(2, nw), Math.max(2, nh));
+    if (selectedId === ev.id) {
+      ctx.strokeStyle = '#f0883e';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, y, Math.max(2, nw), Math.max(2, nh));
+    }
+  }
+  // 画视口框
+  const panel = document.getElementById('canvas-panel');
+  const rect = panel.getBoundingClientRect();
+  const vx = -viewX / viewScale;
+  const vy = -viewY / viewScale;
+  const vw = rect.width / viewScale;
+  const vh = rect.height / viewScale;
+  ctx.strokeStyle = '#58a6ff';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(vx * scale + offX, vy * scale + offY, vw * scale, vh * scale);
+}
+
+// 点击小地图跳转视图
+document.addEventListener('DOMContentLoaded', () => {
+  const minimap = document.getElementById('minimap');
+  if (minimap) {
+    minimap.addEventListener('click', e => {
+      const canvas = document.getElementById('minimap-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      // 反推 world 坐标
+      const visible = getVisibleEvents();
+      if (visible.length === 0) return;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const ev of visible) {
+        const p = layout[String(ev.id)];
+        if (!p) continue;
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + NODE_W);
+        maxY = Math.max(maxY, p.y + NODE_H);
+      }
+      if (minX === Infinity) return;
+      const W = canvas.width, H = canvas.height;
+      const pad = 10;
+      const w = maxX - minX, h = maxY - minY;
+      const scale = Math.min((W - pad * 2) / w, (H - pad * 2) / h);
+      const offX = pad + (W - pad * 2 - w * scale) / 2 - minX * scale;
+      const offY = pad + (H - pad * 2 - h * scale) / 2 - minY * scale;
+      const wx = (x - offX) / scale;
+      const wy = (y - offY) / scale;
+      // 居中到该点
+      const panel = document.getElementById('canvas-panel');
+      const prect = panel.getBoundingClientRect();
+      viewX = prect.width / 2 - wx * viewScale;
+      viewY = prect.height / 2 - wy * viewScale;
+      applyTransform();
+      renderMinimap();
+    });
+  }
+});
+
+function parseEventHistory(text) {
+  if (!text || !text.trim()) return [];
+  return text.split('\n').map(line => {
+    const parts = line.split('|').map(s => s.trim());
+    if (parts.length >= 2) return { title: parts[0], choice: parts[1] };
+    return { title: parts[0] || line, choice: '' };
+  }).filter(h => h.title);
+}
 
 function showToast(msg, isError) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.className = 'toast' + (isError ? ' error' : '') + ' show';
+  t.onclick = null;
   setTimeout(() => t.className = 'toast', 2000);
 }
 

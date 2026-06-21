@@ -34,12 +34,17 @@ const SAVE_ROOT = path.join(__dirname, '..', 'save');  // 本地存档根目录
 const AI_CONFIG = {
   base_url: 'open.bigmodel.cn',
   api_path: '/api/paas/v4/chat/completions',
-  api_key: 'ab894731b9184f0b84a365ffbe7f9967.yT37YZBE0iIFE9B0',
+  api_key: process.env.AI_API_KEY || '',  // 通过环境变量 AI_API_KEY 设置
   model: 'glm-4.7-flash',
   temperature: 1.0,
   max_tokens: 4096,
   timeout_ms: 30000
 };
+
+// 启动时检查 AI Key 是否已配置
+if (!AI_CONFIG.api_key) {
+  console.warn('[WARNING] 环境变量 AI_API_KEY 未设置，AI 生成功能将不可用。设置方式：export AI_API_KEY="your_key_here"');
+}
 const AI_CACHE_FILE = path.join(__dirname, '..', 'event', 'ai_generated.json');
 
 // 加载地貌数据
@@ -451,10 +456,21 @@ function getTimestamp() {
   return new Date().toISOString();
 }
 
+// 允许的来源列表（生产环境应限制为具体域名）
+const ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://45.207.197.231:3000'  // 云服务器地址
+];
+
+// 请求级 origin 缓存（在 handleAPI 入口设置）
+let currentOrigin = '';
+
 function sendJson(res, status, obj) {
+  const allowOrigin = ALLOWED_ORIGINS.includes(currentOrigin) ? currentOrigin : ALLOWED_ORIGINS[0];
   res.writeHead(status, {
     'Content-Type': 'application/json',
-    'Access-Control-Allow-Origin': '*'
+    'Access-Control-Allow-Origin': allowOrigin
   });
   res.end(JSON.stringify(obj));
 }
@@ -680,8 +696,12 @@ function sanitizeAIEvent(raw, state) {
 // ==================== API处理 ====================
 
 function handleAPI(url, data, res, req) {
+  // 设置当前请求的 origin（供 sendJson 使用）
+  currentOrigin = req.headers.origin || '';
+
   res.setHeader('Content-Type', 'application/json');
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  const allowOrigin = ALLOWED_ORIGINS.includes(currentOrigin) ? currentOrigin : ALLOWED_ORIGINS[0];
+  res.setHeader('Access-Control-Allow-Origin', allowOrigin);
 
   console.log(`\n========== [${getTimestamp()}] API请求 ==========`);
   console.log(`[请求] ${req.method} ${url}`);
@@ -1070,9 +1090,14 @@ function handleAPI(url, data, res, req) {
 // ==================== HTTP服务器 ====================
 
 const server = http.createServer((req, res) => {
+  // 设置当前请求的 origin（供 sendJson 和 CORS 使用）
+  currentOrigin = req.headers.origin || '';
+
   if (req.method === 'OPTIONS') {
+    const origin = req.headers.origin || '';
+    const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
     res.writeHead(200, {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': allowOrigin,
       'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization'
     });

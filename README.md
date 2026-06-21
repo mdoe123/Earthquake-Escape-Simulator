@@ -105,12 +105,18 @@ eqgame/
 
 ## 文档
 - [创意方案](创意方案.md)
+- [设计文档](设计文档.md)
 - [项目工作总结](项目工作总结.md)
+- [服务器部署需求](服务器部署需求.md)
+- [存档系统](save/save.md)
 - [事件系统](event/event.md)
 - [EEW 预警系统](event/eew.md)
 - [科学管道](start/Start_process_function/Start_process_function.md)
 - [疾病系统](event/disease/disease.md)
-- [存档系统](save/save.md)
+- [成就系统](achievement/achievement.md)
+- [编辑器](editor/editor.md)
+- [开局系统](start/start.md)
+- [历史模式](history/history.md)
 
 ## Git 部署
 

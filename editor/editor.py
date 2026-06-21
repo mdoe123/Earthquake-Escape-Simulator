@@ -129,6 +129,7 @@ def build_tree(events):
             'restricted_location': ev.get('restricted_location', []),
             'call_function': ev.get('call_function', ''),
             'startup': ev.get('startup', False),
+            'eew_received': ev.get('eew_received'),
             'required_career': ev.get('required_career', []),
             'required_hobby': ev.get('required_hobby', []),
             'required_weather': ev.get('required_weather', []),
@@ -147,6 +148,64 @@ def build_tree(events):
         return node
 
     return [build_node(r) for r in roots]
+
+
+# ==================== 校验 ====================
+
+def validate_event(ev, events):
+    """保存前校验事件，返回 (ok, error_message)"""
+    # 标题校验
+    title = (ev.get('title') or '').strip()
+    if not title:
+        return False, '标题不能为空'
+    # 描述校验
+    text = (ev.get('text') or '').strip()
+    if not text:
+        return False, '描述不能为空'
+    # 循环依赖校验（required_events 不能形成环）
+    req = ev.get('required_events', [])
+    if req:
+        event_map = {e['id']: e for e in events}
+        visited = set()
+        def has_cycle(eid):
+            if eid == ev['id']:
+                return True
+            if eid in visited:
+                return False
+            visited.add(eid)
+            other = event_map.get(eid)
+            if not other:
+                return False
+            for r in other.get('required_events', []):
+                if has_cycle(r):
+                    return True
+            return False
+        for r in req:
+            if r == ev['id']:
+                return False, '不能将自己设为前置事件'
+            if has_cycle(r):
+                return False, f'检测到循环依赖：{ev["id"]} → {r}'
+    return True, ''
+
+
+# ==================== 软删除 ====================
+
+TRASH_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trash.json')
+
+
+def load_trash():
+    if not os.path.exists(TRASH_FILE):
+        return []
+    try:
+        with open(TRASH_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def save_trash(trash):
+    with open(TRASH_FILE, 'w', encoding='utf-8') as f:
+        json.dump(trash, f, ensure_ascii=False, indent=2)
 
 
 @app.route('/')
@@ -210,6 +269,11 @@ def api_save():
     data = request.json
     events = load_events()
 
+    # 校验
+    ok, err = validate_event(data, events)
+    if not ok:
+        return jsonify({'success': False, 'error': err}), 400
+
     for i, ev in enumerate(events):
         if ev['id'] == data['id']:
             data.pop('_show_children', None)
@@ -224,6 +288,12 @@ def api_save():
 def api_add():
     data = request.json
     events = load_events()
+
+    # 校验
+    ok, err = validate_event(data, events)
+    if not ok:
+        return jsonify({'success': False, 'error': err}), 400
+
     new_id = max(e['id'] for e in events) + 1 if events else 1001
 
     new_event = {
@@ -233,6 +303,7 @@ def api_add():
         'title': data.get('title', '新事件'),
         'text': data.get('text', ''),
         'startup': data.get('startup', False),
+        'eew_received': data.get('eew_received'),
         'required_events': data.get('required_events', []),
         'required_career': data.get('required_career', []),
         'required_hobby': data.get('required_hobby', []),
@@ -257,6 +328,7 @@ def api_add():
 
 @app.route('/api/event/delete/<int:event_id>', methods=['POST'])
 def api_delete(event_id):
+    """软删除：将事件移入 trash.json，并清理其他事件对它的引用"""
     events = load_events()
 
     target = None
@@ -267,15 +339,126 @@ def api_delete(event_id):
     if not target:
         return jsonify({'error': 'not found'}), 404
 
+    # 记录被清理的引用，便于恢复
+    removed_refs = []
     for ev in events:
-        ev['required_events'] = [r for r in ev.get('required_events', []) if r != event_id]
-        ev['illegal_preceding_id'] = [r for r in ev.get('illegal_preceding_id', []) if r != event_id]
+        if ev['id'] == event_id:
+            continue
+        # required_events
+        before = list(ev.get('required_events', []))
+        after = [r for r in before if r != event_id]
+        if before != after:
+            removed_refs.append({'from': ev['id'], 'field': 'required_events', 'values': [r for r in before if r == event_id]})
+            ev['required_events'] = after
+        # illegal_preceding_id
+        before = list(ev.get('illegal_preceding_id', []))
+        after = [r for r in before if r != event_id]
+        if before != after:
+            removed_refs.append({'from': ev['id'], 'field': 'illegal_preceding_id', 'values': [r for r in before if r == event_id]})
+            ev['illegal_preceding_id'] = after
+        # choices.next_event
         for ch in ev.get('choices', []):
             if ch.get('next_event') == event_id:
+                removed_refs.append({'from': ev['id'], 'field': 'choices.next_event', 'choice_text': ch.get('text', '')})
                 ch['next_event'] = None
+
+    # 移入回收站
+    trash = load_trash()
+    trash_entry = {
+        'event': target,
+        'removed_refs': removed_refs,
+        'deleted_at': __import__('datetime').datetime.now().isoformat()
+    }
+    trash.append(trash_entry)
 
     events = [e for e in events if e['id'] != event_id]
     save_events(events)
+    save_trash(trash)
+    return jsonify({'success': True, 'trash_count': len(trash)})
+
+
+@app.route('/api/event/trash')
+def api_trash_list():
+    """列出回收站事件"""
+    trash = load_trash()
+    # 返回简要信息
+    items = [{
+        'id': t['event']['id'],
+        'title': t['event'].get('title', ''),
+        'deleted_at': t.get('deleted_at', ''),
+        'removed_refs_count': len(t.get('removed_refs', []))
+    } for t in trash]
+    return jsonify({'trash': items, 'count': len(items)})
+
+
+@app.route('/api/event/trash/<int:event_id>', methods=['GET'])
+def api_trash_detail(event_id):
+    """查看回收站事件详情"""
+    trash = load_trash()
+    for t in trash:
+        if t['event']['id'] == event_id:
+            return jsonify(t)
+    return jsonify({'error': 'not found'}), 404
+
+
+@app.route('/api/event/restore/<int:event_id>', methods=['POST'])
+def api_restore(event_id):
+    """从回收站恢复事件，并尝试还原被清理的引用"""
+    trash = load_trash()
+    target_entry = None
+    for t in trash:
+        if t['event']['id'] == event_id:
+            target_entry = t
+            break
+    if not target_entry:
+        return jsonify({'error': '回收站中未找到该事件'}), 404
+
+    events = load_events()
+    # 检查 ID 冲突
+    existing_ids = {e['id'] for e in events}
+    if event_id in existing_ids:
+        return jsonify({'error': f'ID {event_id} 已存在于事件列表，无法恢复'}), 400
+
+    # 还原事件
+    events.append(target_entry['event'])
+    # 还原被清理的引用
+    event_map = {e['id']: e for e in events}
+    for ref in target_entry.get('removed_refs', []):
+        target = event_map.get(ref['from'])
+        if not target:
+            continue
+        if ref['field'] == 'required_events':
+            target.setdefault('required_events', []).extend(ref['values'])
+        elif ref['field'] == 'illegal_preceding_id':
+            target.setdefault('illegal_preceding_id', []).extend(ref['values'])
+        elif ref['field'] == 'choices.next_event':
+            for ch in target.get('choices', []):
+                if ch.get('text', '') == ref.get('choice_text', '') and ch.get('next_event') is None:
+                    ch['next_event'] = event_id
+                    break
+
+    # 从回收站移除
+    trash = [t for t in trash if t['event']['id'] != event_id]
+    save_events(events)
+    save_trash(trash)
+    return jsonify({'success': True})
+
+
+@app.route('/api/event/purge/<int:event_id>', methods=['POST'])
+def api_purge(event_id):
+    """彻底删除回收站中的事件（不可恢复）"""
+    trash = load_trash()
+    new_trash = [t for t in trash if t['event']['id'] != event_id]
+    if len(new_trash) == len(trash):
+        return jsonify({'error': '回收站中未找到该事件'}), 404
+    save_trash(new_trash)
+    return jsonify({'success': True})
+
+
+@app.route('/api/event/trash/clear', methods=['POST'])
+def api_trash_clear():
+    """清空回收站"""
+    save_trash([])
     return jsonify({'success': True})
 
 
