@@ -184,11 +184,8 @@ console.log(modules.eventEngine.currentEvent);
 |------|------|------|
 | 项目架构文档 | `ARCHITECTURE.md` | 完整项目架构说明 |
 | 模块文档 | `modules/README.md` | 各模块详细API文档 |
+| **审查报告** | **`REVIEW_REPORT.md`** | **深度审查报告（逐行对比、问题清单）** |
 | 重构总结 | `REFACTORING_SUMMARY.md` | 本文档 |
-| 项目说明 | `README.md` | 项目介绍和启动说明 |
-| 设计文档 | `设计文档.md` | 游戏设计文档 |
-| 创意方案 | `创意方案.md` | 游戏创意方案 |
-| 剧情文档 | `剧情.md` | 游戏剧情设计 |
 
 ## 后续优化建议
 

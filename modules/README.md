@@ -49,10 +49,11 @@ game.js (入口)
 | `setCurrentEvent(event)` | 更新当前事件 |
 | `on(event, callback)` | 注册状态变更监听器 |
 | `off(event, callback)` | 移除状态变更监听器 |
-| `updateState(updates)` | 合并更新状态字段 |
-| `updateStats(statsUpdates)` | 合并更新玩家属性 |
 | `addEventToHistory(eventId)` | 添加事件到历史记录 |
 | `recordChoice(choiceIndex, choiceText)` | 记录玩家选择 |
+| `updateState(updates)` | 合并更新状态字段 |
+| `updateStats(statsUpdates)` | 合并更新玩家属性 |
+| `updateLimbs(limbsUpdates)` | 合并更新肢体状态 |
 | `isGameOver()` | 检查游戏是否结束 |
 | `setGameOver()` | 设置游戏为结束状态 |
 
