@@ -206,6 +206,12 @@ function filterEvents(events, state) {
         if (val === undefined || !compareValue(val, cond.op, cond.value)) return false;
       }
     }
+    // 时间窗口限制（基于 elapsedMinutes，即开局后经过的分钟数）
+    if (ev.trigger_time_min > 0 || ev.trigger_time_max > 0) {
+      const elapsed = state.elapsedMinutes || 0;
+      if (ev.trigger_time_min > 0 && elapsed < ev.trigger_time_min) return false;
+      if (ev.trigger_time_max > 0 && elapsed > ev.trigger_time_max) return false;
+    }
     return true;
   });
 }
@@ -319,13 +325,19 @@ function tickDiseases(state) {
 
 // ==================== 回合推进 ====================
 
-function advanceRound(state) {
+function advanceRound(state, completionTime) {
+  completionTime = completionTime || 30;
   state.round++;
-  const minutes = (state.round - 1) * 30;
-  const hh = String(Math.floor(minutes / 60) % 24).padStart(2, '0');
-  const mm = String(minutes % 60).padStart(2, '0');
-  const day = Math.floor(minutes / (60 * 24)) + 1;
+  state.elapsedMinutes = (state.elapsedMinutes || 0) + completionTime;
+
+  // 根据开局时间 + 经过时间计算显示
+  const startMin = (typeof state.startTime === 'number') ? state.startTime : 0;
+  const totalMinutes = startMin + state.elapsedMinutes;
+  const day = Math.floor(totalMinutes / (24 * 60)) + 1;
+  const hh = String(Math.floor((totalMinutes % (24 * 60)) / 60)).padStart(2, '0');
+  const mm = String(totalMinutes % 60).padStart(2, '0');
   state.nowTime = `第${day}天 ${hh}:${mm}`;
+
   // 清空本回合获得的成就列表（保留总成就 achievements）
   if (state.stats) state.stats.achievementsObtained = [];
   // 结算本回合所有疾病效果
@@ -333,7 +345,7 @@ function advanceRound(state) {
   if (diseaseSummary.length > 0) {
     console.log('[事件引擎] 本回合疾病结算:', diseaseSummary);
   }
-  console.log('[事件引擎] 回合推进到 ' + state.round + ' | 时间 ' + state.nowTime);
+  console.log('[事件引擎] 回合 ' + state.round + ' | 时间 ' + state.nowTime + ' | 事件耗时 ' + completionTime + ' 分钟');
   return diseaseSummary;
 }
 

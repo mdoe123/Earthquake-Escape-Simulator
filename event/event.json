@@ -39,6 +39,9 @@
     "id": 1001,
     "illegal_preceding_id": [],
     "required_building": [],
+    "completion_time": 5,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0,
     "required_career": [],
     "required_events": [],
     "required_hobby": [],
@@ -89,7 +92,10 @@
     "required_hobby": [],
     "required_weather": [],
     "required_landform": [],
-    "required_building": []
+    "required_building": [],
+    "completion_time": 15,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1003,
@@ -129,7 +135,10 @@
         },
         "next_event": null
       }
-    ]
+    ],
+    "completion_time": 20,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1004,
@@ -166,7 +175,10 @@
         },
         "next_event": 1006
       }
-    ]
+    ],
+    "completion_time": 20,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1005,
@@ -212,7 +224,10 @@
         },
         "next_event": 1007
       }
-    ]
+    ],
+    "completion_time": 25,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1006,
@@ -254,7 +269,10 @@
         },
         "next_event": null
       }
-    ]
+    ],
+    "completion_time": 25,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1007,
@@ -287,7 +305,10 @@
         },
         "next_event": null
       }
-    ]
+    ],
+    "completion_time": 30,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "achievement": null,
@@ -329,7 +350,10 @@
     "required_hobby": [],
     "required_weather": [],
     "required_landform": [],
-    "required_building": []
+    "required_building": [],
+    "completion_time": 25,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1010,
@@ -365,7 +389,10 @@
         },
         "next_event": null
       }
-    ]
+    ],
+    "completion_time": 30,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1101,
@@ -415,7 +442,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1102,
@@ -462,7 +492,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1103,
@@ -510,7 +543,10 @@
         "next_event": 1004
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1104,
@@ -558,7 +594,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1105,
@@ -606,7 +645,10 @@
         "next_event": 1002
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1106,
@@ -654,7 +696,10 @@
         "next_event": 1004
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1111,
@@ -700,7 +745,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1112,
@@ -749,7 +797,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1113,
@@ -800,7 +851,10 @@
         "next_event": 1004
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1114,
@@ -851,7 +905,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1121,
@@ -905,7 +962,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1122,
@@ -957,7 +1017,10 @@
         "next_event": 1004
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1123,
@@ -1008,7 +1071,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1124,
@@ -1062,7 +1128,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1125,
@@ -1113,7 +1182,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1126,
@@ -1164,7 +1236,10 @@
         "next_event": 1002
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1131,
@@ -1211,7 +1286,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1132,
@@ -1257,7 +1335,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1133,
@@ -1304,7 +1385,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1134,
@@ -1351,7 +1435,10 @@
         "next_event": 1002
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1135,
@@ -1400,7 +1487,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1136,
@@ -1447,7 +1537,10 @@
         "next_event": 1003
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1141,
@@ -1494,7 +1587,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1142,
@@ -1540,7 +1636,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1143,
@@ -1587,7 +1686,10 @@
         "next_event": 1006
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1144,
@@ -1633,7 +1735,10 @@
         "next_event": 1001
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   },
   {
     "id": 1145,
@@ -1679,6 +1784,9 @@
         "next_event": 1006
       }
     ],
-    "eew_received": false
+    "eew_received": false,
+    "completion_time": 10,
+    "trigger_time_min": 0,
+    "trigger_time_max": 0
   }
 ]

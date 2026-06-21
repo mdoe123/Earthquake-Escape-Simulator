@@ -220,7 +220,7 @@ function writeLocalSave(username, state, callback) {
     'vs30', 'landform', 'weather', 'doppler', 'earthquakeDuration', 'earthquakeIntensity',
     'buildingHeight', 'playerHeight', 'playerOccupation', 'playerHobby',
     'playerLocation', 'playerBuildingStructure', 'buildingCollapsed',
-    'startTime', 'nowTime', 'round', 'isCompleted', 'eventHistory',
+    'startTime', 'nowTime', 'elapsedMinutes', 'round', 'isCompleted', 'eventHistory',
     'pWaveTime', 'sWaveTime', 'warningDelay',
     'eewReceived', 'lastChoiceIndex', 'lastChoiceText', 'eewDecisions'
   ];
@@ -803,10 +803,12 @@ function handleAPI(url, data, res, req) {
 
     const state = createDefaultPlayerState();
     state.gameMode = gameMode;
-    const now2 = new Date();
-    const chinaTime = new Date(now2.getTime() + 8 * 3600000);
-    state.startTime = chinaTime.toISOString().slice(0, 19).replace('T', ' ');
-    state.nowTime = '第1天 00:00';
+    state.startTime = Math.floor(Math.random() * 1440);  // 随机开局时间：0-1439 分钟
+    state.elapsedMinutes = 0;
+    // 计算初始显示时间
+    const startHH = String(Math.floor(state.startTime / 60)).padStart(2, '0');
+    const startMM = String(state.startTime % 60).padStart(2, '0');
+    state.nowTime = `第1天 ${startHH}:${startMM}`;
 
     // ============== 科学管道：生成全部地震参数 ==============
     console.log(`\n┌─────────────────────────────────────────┐`);

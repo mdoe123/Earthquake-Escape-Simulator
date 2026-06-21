@@ -34,8 +34,12 @@ async function loadGameState() {
   } catch (e) { console.error('[游戏] 加载状态失败:', e); }
 
   if (!gameState) {
+    const randStartMin = Math.floor(Math.random() * 1440);
+    const hh = String(Math.floor(randStartMin / 60)).padStart(2, '0');
+    const mm = String(randStartMin % 60).padStart(2, '0');
     gameState = {
-      round: 1, nowTime: '第1天 00:00', eventHistory: [],
+      round: 1, nowTime: `第1天 ${hh}:${mm}`, eventHistory: [],
+      startTime: randStartMin, elapsedMinutes: 0,
       stats: { stamina: 100, panic: 0, health: 100, life: 100, achievementsObtained: [], achievements: [] },
       diseases: [],
       limbs: {
@@ -365,7 +369,8 @@ async function handleChoice(choiceIndex) {
 }
 
 async function advanceToNextEvent() {
-  EventEngine.advanceRound(gameState);
+  const completionTime = (currentEvent && currentEvent.completion_time) || 30;
+  EventEngine.advanceRound(gameState, completionTime);
   appendLog('round', '── 回合 ' + gameState.round + ' ──');
   updateUI();
   await saveGameState();

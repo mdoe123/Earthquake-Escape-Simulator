@@ -40,8 +40,26 @@ function initGame(state) {
   state.playerBuildingStructure = state.playerBuildingStructure || 0;
 
   // ==================== 时间与回合 ====================
-  state.startTime = state.startTime || formatTime(new Date());
-  state.nowTime = state.nowTime || '010000';
+  // startTime: 随机开局时间（分钟，0-1439），兼容旧存档（ISO字符串）
+  if (typeof state.startTime === 'string' && state.startTime.length > 0) {
+    // 旧格式 ISO 字符串，转为分钟
+    try {
+      const d = new Date(state.startTime);
+      state.startTime = d.getUTCHours() * 60 + d.getUTCMinutes();
+    } catch (e) {
+      state.startTime = Math.floor(Math.random() * 1440);
+    }
+  }
+  if (typeof state.startTime !== 'number' || isNaN(state.startTime)) {
+    state.startTime = Math.floor(Math.random() * 1440);
+  }
+  state.elapsedMinutes = state.elapsedMinutes || 0;
+  // 计算当前显示时间
+  const totalMin = state.startTime + state.elapsedMinutes;
+  const day = Math.floor(totalMin / (24 * 60)) + 1;
+  const hh = String(Math.floor((totalMin % (24 * 60)) / 60)).padStart(2, '0');
+  const mm = String(totalMin % 60).padStart(2, '0');
+  state.nowTime = state.nowTime || `第${day}天 ${hh}:${mm}`;
   state.round = state.round || 1;
   state.isCompleted = state.isCompleted || false;
   state.eventHistory = state.eventHistory || [];

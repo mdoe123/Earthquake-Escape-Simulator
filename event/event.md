@@ -39,6 +39,9 @@
     "required_landform": [],   // 地貌前置要求（当前地貌需在列表中），可选值：Basin,Plain,Karst,LoessPlateau,Coast,alluvialfan
     "required_building": [],   // 建筑结构前置要求（玩家所在建筑结构需在列表中），1=钢结构,2=钢筋混凝土,3=砌体(砖混),4=砖木,5=框架,6=剪力墙,7=框架-剪力墙
     "required_vars": [],       // 变量数值条件，数组，每个条件含 key(变量路径)、op(操作符)、value(阈值)
+    "completion_time": 30,    // 事件完成耗时（分钟），影响游戏内时间推进
+    "trigger_time_min": 0,    // 最早触发时间（开局后分钟数，0=不限制）
+    "trigger_time_max": 0,    // 最晚触发时间（开局后分钟数，0=不限制）
   },
   ......
 ]
@@ -59,6 +62,9 @@
 | `required_weather` | array\<string\> | 天气前置要求。当前天气需在此列表中才能触发。可选值：`HeavyRain`(暴雨)、`Blizzard`(暴雪)、`ColdWave`(寒潮)、`Typhoon`(台风)、`HighTemperature`(高温)、`None`(无特殊天气)。空数组或缺省表示无天气限制 |
 | `required_landform` | array\<string\> | 地貌前置要求。当前地貌需在此列表中才能触发。可选值：`Basin`(盆地)、`Plain`(平原)、`Karst`(喀斯特)、`LoessPlateau`(黄土高原)、`Coast`(海岸)、`alluvialfan`(冲积扇)。空数组或缺省表示无地貌限制 |
 | `required_building` | array\<number\> | 建筑结构前置要求。玩家所在建筑结构需在此列表中才能触发。结构编码：1=钢结构，2=钢筋混凝土，3=砌体(砖混)，4=砖木，5=框架，6=剪力墙，7=框架-剪力墙。空数组或缺省表示无建筑结构限制 |
+| `completion_time` | number | 事件完成耗时（分钟）。玩家做出选择后，游戏内时间会推进相应分钟数。默认 30 分钟 |
+| `trigger_time_min` | number | 最早触发时间（开局后经过的分钟数）。事件只能在游戏时间超过此值后触发。0 表示无限制 |
+| `trigger_time_max` | number | 最晚触发时间（开局后经过的分钟数）。事件只能在游戏时间未超过此值时触发。0 表示无限制 |
 
 ### 过滤流程
 
@@ -123,6 +129,36 @@
 "required_vars": [
   { "key": "playerHeight", "op": "==", "value": 1 }
 ]
+```
+
+### completion_time 事件耗时
+
+每个事件的 `completion_time` 字段表示完成该事件需要花费的分钟数。玩家做出选择后，游戏内时间会自动推进相应分钟数。
+
+- 默认值：30 分钟
+- 开局事件建议设为 5-10 分钟（紧急决策）
+- 探索/搜索事件可设为 60-120 分钟
+- 休息/等待事件可设为 120-240 分钟
+
+### trigger_time_min / trigger_time_max 时间窗口限制
+
+事件的 `trigger_time_min` 和 `trigger_time_max` 字段定义了事件可触发的时间窗口（基于开局后经过的总分钟数）。
+
+- 两个字段都为 0 = 无时间限制
+- `trigger_time_min: 60` = 开局 60 分钟后才能触发
+- `trigger_time_max: 120` = 开局超过 120 分钟后不再触发
+- 两者配合使用可限定特定时间段（如"震后 1-2 小时内"）
+
+#### 示例
+
+```json
+{
+  "title": "震后一小时",
+  "completion_time": 30,
+  "trigger_time_min": 60,
+  "trigger_time_max": 120,
+  "text": "地震发生已经过去约一小时，救援仍未到达..."
+}
 ```
 
 ***

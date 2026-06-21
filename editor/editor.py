@@ -135,6 +135,9 @@ def build_tree(events):
             'required_landform': ev.get('required_landform', []),
             'required_building': ev.get('required_building', []),
             'required_vars': ev.get('required_vars', []),
+            'completion_time': ev.get('completion_time', 30),
+            'trigger_time_min': ev.get('trigger_time_min', 0),
+            'trigger_time_max': ev.get('trigger_time_max', 0),
             'children': []
         }
         for child_id in children_map.get(ev['id'], []):
@@ -237,6 +240,9 @@ def api_add():
         'required_landform': data.get('required_landform', []),
         'required_building': data.get('required_building', []),
         'required_vars': data.get('required_vars', []),
+        'completion_time': data.get('completion_time', 30),
+        'trigger_time_min': data.get('trigger_time_min', 0),
+        'trigger_time_max': data.get('trigger_time_max', 0),
         'illegal_preceding_id': data.get('illegal_preceding_id', []),
         'achievement': data.get('achievement'),
         'restricted_terrain': data.get('restricted_terrain', []),
