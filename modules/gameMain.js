@@ -54,6 +54,37 @@ class GameMain {
 
     // 加载成就数据
     await AchievementEngine.loadAchievements();
+
+    // 加载查表数据（供详情弹窗中文名映射）
+    await this._loadLookupMaps();
+  }
+
+  async _loadLookupMaps() {
+    const files = {
+      career: 'start/career.json',
+      hobby: 'start/hobby.json',
+      venues: 'start/venues.json',
+      buildingStructures: 'start/building_structure.json',
+      disease: 'event/disease/disease.json'
+    };
+    const maps = {};
+    await Promise.all(
+      Object.entries(files).map(async ([key, path]) => {
+        try {
+          const res = await fetch(path);
+          if (!res.ok) return;
+          const data = await res.json();
+          const map = {};
+          const arr = Array.isArray(data) ? data : (data.数据 || []);
+          for (const item of arr) {
+            const id = String(item.id);
+            map[id] = item;
+          }
+          maps[key] = map;
+        } catch (e) { /* 忽略 */ }
+      })
+    );
+    window.lookupMaps = maps;
   }
 
   _setupStateListeners() {

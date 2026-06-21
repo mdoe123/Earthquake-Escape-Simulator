@@ -38,6 +38,7 @@ function initGame(state) {
   state.playerHobby = state.playerHobby || [];
   state.playerLocation = state.playerLocation || 0;
   state.playerBuildingStructure = state.playerBuildingStructure || 0;
+  state.rrup = state.rrup || 0;
 
   // ==================== 时间与回合 ====================
   // startTime: 随机开局时间（分钟，0-1439），兼容旧存档（ISO字符串）

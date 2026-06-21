@@ -23,6 +23,7 @@
 | 4 | `4.js` | Vs30 | 无 | GMM(3分量)/对数正态 |
 | 5 | `3.js` | Distance（震中距） | Magnitude, Depth | CEA+ICL 烈度反演 | 1~9999 km |
 | 6 | `6.js` | EarthquakeDuration, EarthquakeIntensity | Magnitude, Depth, Distance, Vs30, Fault, Landform, Doppler, Ifbigs | Bommer(2009) + 徐培彬&温瑞智(2018) |
+| 7 | `Rrup.js` | Rrup（断层距） | Magnitude, Distance, Depth, Fault, Doppler | Wells & Coppersmith (1994) |
 
 ### 依赖图
 
@@ -36,6 +37,12 @@ Fault ────────────────────────�
 Landform ─────────────────────→ 6.js
 Doppler ──────────────────────→ 6.js
 Ifbigs ───────────────────────→ 6.js
+
+Magnitude ──→ Rrup.js
+Distance ───→ Rrup.js
+Depth ──────→ Rrup.js
+Fault ──────→ Rrup.js
+Doppler ────→ Rrup.js
 ```
 
 ---

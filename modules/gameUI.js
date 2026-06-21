@@ -233,6 +233,184 @@ class GameUI {
     this.elements.endingOverlay.scrollTop = 0;
   }
 
+  // ── 全部变量详情弹窗 ──
+  _formatTime(totalMin) {
+    if (typeof totalMin !== 'number' || isNaN(totalMin)) return '-';
+    const day = Math.floor(totalMin / (24 * 60)) + 1;
+    const hh = String(Math.floor((totalMin % (24 * 60)) / 60)).padStart(2, '0');
+    const mm = String(totalMin % 60).padStart(2, '0');
+    return `第${day}天 ${hh}:${mm}`;
+  }
+
+  _formatElapsed(mins) {
+    if (typeof mins !== 'number' || isNaN(mins)) return '-';
+    const d = Math.floor(mins / 1440);
+    const h = Math.floor((mins % 1440) / 60);
+    const m = mins % 60;
+    let r = '';
+    if (d > 0) r += d + '天';
+    if (h > 0) r += h + '小时';
+    if (m > 0 || !r) r += m + '分';
+    return r;
+  }
+
+  _lookupId(map, id) {
+    if (!map || id === undefined || id === null) return '-';
+    const entry = map[String(id)];
+    if (!entry) return String(id);
+    return entry.name || entry.名称 || entry.id || String(id);
+  }
+
+  _lookupIds(map, ids) {
+    if (!Array.isArray(ids) || ids.length === 0) return '-';
+    return ids.map(id => this._lookupId(map, id)).join(' · ');
+  }
+
+  showEndingDetail(gameState) {
+    const s = gameState;
+    const stats = s.stats || {};
+    const limbs = s.limbs || {};
+    const lm = window.lookupMaps || {};
+
+    // 静态映射
+    const FAULT_CN = { Normal: '正断层', reverse: '逆断层', Strikeslip: '走滑断层' };
+    const WEATHER_CN = { HeavyRain: '暴雨', Blizzard: '暴风雪', ColdWave: '寒潮', Typhoon: '台风', HighTemperature: '高温', None: '无' };
+    const LANDFORM_CN = { Basin: '盆地', Plain: '平原', Karst: '喀斯特', LoessPlateau: '黄土高原', Coast: '海岸', alluvialfan: '冲积扇' };
+    const MODE_CN = { random: '随机模拟', editor: '编辑器模式', history: '历史模拟' };
+
+    const bar = (label, hp) => {
+      const pct = Math.max(0, Math.min(100, hp));
+      return `<div class="ending-detail-bar-row">
+        <span class="ending-detail-bar-label">${label}</span>
+        <span class="ending-detail-bar-track"><span class="ending-detail-bar-fill" style="width:${pct}%"></span></span>
+        <span class="ending-detail-bar-val">${hp}</span>
+      </div>`;
+    };
+
+    const row = (label, value) => `<div class="ending-detail-row"><span class="ending-detail-label">${label}</span><span class="ending-detail-value">${value}</span></div>`;
+
+    // 构建 HTML
+    let html = '';
+
+    // 1. 地震参数
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">地震参数</div>
+      <div class="ending-detail-grid">
+        ${row('震级', s.magnitude ? 'M ' + s.magnitude : '-')}
+        ${row('深度', s.depth ? s.depth + ' km' : '-')}
+        ${row('震中距', s.distance ? s.distance + ' km' : '-')}
+        ${row('断层距', s.rrup ? s.rrup + ' km' : '-')}
+        ${row('断层类型', FAULT_CN[s.fault] || s.fault || '-')}
+        ${row('超剪切', s.ifbigs ? '是' : '否')}
+        ${row('Vs30', s.vs30 ? s.vs30 + ' m/s' : '-')}
+        ${row('多普勒', s.doppler ?? '-')}
+        ${row('持时', s.earthquakeDuration ? s.earthquakeDuration + ' s' : '-')}
+        ${row('烈度', s.earthquakeIntensity ? s.earthquakeIntensity + ' 度' : '-')}
+        ${row('地貌', LANDFORM_CN[s.landform] || s.landform || '-')}
+        ${row('天气', WEATHER_CN[s.weather] || s.weather || '-')}
+      </div>
+    </div>`;
+
+    // 2. 环境场所
+    const venueName = this._lookupId(lm.venues, s.playerLocation);
+    const structName = this._lookupId(lm.buildingStructures, s.playerBuildingStructure);
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">环境场所</div>
+      <div class="ending-detail-grid">
+        ${row('场所', venueName)}
+        ${row('楼层', (s.playerHeight && s.buildingHeight) ? s.playerHeight + '楼 / 共' + s.buildingHeight + '楼' : '-')}
+        ${row('建筑结构', structName)}
+        ${row('建筑倒塌', s.buildingCollapsed ? '已倒塌' : '未倒塌')}
+      </div>
+    </div>`;
+
+    // 3. 身份与时间
+    const occName = this._lookupIds(lm.career, s.playerOccupation);
+    const hobName = this._lookupIds(lm.hobby, s.playerHobby);
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">身份与时间</div>
+      <div class="ending-detail-grid">
+        ${row('模式', MODE_CN[s.gameMode] || s.gameMode || '-')}
+        ${row('职业', occName)}
+        ${row('爱好', hobName)}
+        ${row('回合数', s.round ?? '-')}
+        ${row('开局时间', this._formatTime(s.startTime))}
+        ${row('当前时间', s.nowTime || '-')}
+        ${row('已过时间', this._formatElapsed(s.elapsedMinutes))}
+        ${row('游玩时长', this.formatPlaytime(Date.now() - this.playStartTime))}
+      </div>
+    </div>`;
+
+    // 4. 预警系统
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">预警系统</div>
+      <div class="ending-detail-grid">
+        ${row('预警状态', s.eewReceived === true ? '接到预警' : s.eewReceived === false ? '未接到' : '无预警')}
+        ${row('P波到达', s.pWaveTime ? s.pWaveTime + ' s' : '-')}
+        ${row('S波到达', s.sWaveTime ? s.sWaveTime + ' s' : '-')}
+        ${row('预警延迟', s.warningDelay ? s.warningDelay + ' s' : '-')}
+        ${row('决策次数', Array.isArray(s.eewDecisions) ? s.eewDecisions.length : (s.eewDecisionsCount ?? '-'))}
+        ${row('最终选择', s.lastChoiceText || '-')}
+      </div>
+    </div>`;
+
+    // 5. 玩家状态
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">玩家状态</div>
+      <div class="ending-detail-grid">
+        ${row('体力', stats.stamina ?? '-')}
+        ${row('恐慌', stats.panic ?? '-')}
+        ${row('健康', stats.health ?? '-')}
+        ${row('生命', stats.life ?? '-')}
+      </div>
+    </div>`;
+
+    // 6. 身体部位
+    const limbNames = { head: '头部', body: '躯干', leftArm: '左手', rightArm: '右手', leftLeg: '左脚', rightLeg: '右脚' };
+    let limbsHtml = '';
+    for (const [key, label] of Object.entries(limbNames)) {
+      const limbData = limbs[key];
+      const hp = limbData ? (limbData.hp ?? 100) : 100;
+      limbsHtml += bar(label, hp);
+    }
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">身体部位</div>
+      <div class="ending-detail-grid">${limbsHtml}</div>
+    </div>`;
+
+    // 7. 疾病
+    const diseases = s.diseases || [];
+    const diseaseNames = diseases.map(d => {
+      const id = typeof d === 'object' ? d.id : d;
+      return this._lookupId(lm.disease, id);
+    });
+    html += `<div class="ending-detail-section">
+      <div class="ending-detail-section-title">疾病</div>
+      <div class="ending-detail-grid">
+        ${row('疾病', diseaseNames.length > 0 ? diseaseNames.join(' · ') : '无')}
+      </div>
+    </div>`;
+
+    // 8. 成就
+    const achs = stats.achievements || [];
+    if (achs.length > 0) {
+      let achHtml = '';
+      for (const aid of achs) {
+        const ach = typeof AchievementEngine !== 'undefined' ? AchievementEngine.getAchievementById(aid) : null;
+        if (ach) {
+          achHtml += `<div class="ending-detail-achievement-item">🏆 ${ach.标题} — ${ach.内容}</div>`;
+        }
+      }
+      html += `<div class="ending-detail-section">
+        <div class="ending-detail-section-title">成就 (${achs.length})</div>
+        <div class="ending-detail-achievements-list">${achHtml}</div>
+      </div>`;
+    }
+
+    document.getElementById('endingDetailBody').innerHTML = html;
+    document.getElementById('endingDetailModal').classList.add('active');
+  }
+
   // 隐藏结束页面
   hideEndingPage() {
     this.elements.endingOverlay.classList.remove('active');

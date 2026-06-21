@@ -167,7 +167,7 @@ if (effects.obtain_achievement) {
 
 ### 1. 初始化加载
 
-`game.js` 在 `DOMContentLoaded` 事件中加载成就数据：
+`gameMain.js` 在初始化时加载成就数据：
 
 ```js
 document.addEventListener('DOMContentLoaded', async () => {
@@ -178,7 +178,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 ### 2. 每次选择后检查
 
-玩家做出选择后，`game.js` 记录选择时间戳和安全性标记，然后调用成就检查：
+玩家做出选择后，`eventEngine.js` 记录选择时间戳和安全性标记，然后调用成就检查：
 
 ```js
 // 记录选择时间和安全性

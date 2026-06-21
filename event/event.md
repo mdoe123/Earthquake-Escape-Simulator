@@ -71,7 +71,7 @@
 1. `filterEvents` 接收当前玩家状态（职业、爱好、所在建筑结构）、环境状态（当前天气、当前地貌）以及（开局事件场景下的）预警接收状态作为输入。
 2. 对每个候选事件依次检查上述前置条件字段：
    - 数组型字段（`required_career` / `required_hobby` / `required_weather` / `required_landform` / `required_building`）：若数组非空，则玩家对应属性需满足"包含"关系（`required_hobby` 为"至少命中一个"，其余为"完全命中其一"）。
-   - `startup` 与 `eew_received`：仅在开局事件选取流程中生效，常规回合过滤时忽略。
+   - `startup` 与 `eew_received`：由独立的 `pickStartupEvent` 处理，`filterEvents` 本身不检查这两个字段。
 3. 全部条件满足的事件保留进入候选池；任一条件不满足的事件被剔除。
 4. 候选池再交由后续选取逻辑（如 `pickStartupEvent` 或常规回合事件选取）决定最终触发的事件。
 
@@ -190,7 +190,7 @@
 | `limb_<name>_status` | limbs.<name>.status | 指定部位状态（如 `limb_body_status`） |
 | `add_disease` | diseases | 获得指定疾病（数组，存放疾病ID） |
 | `cure_disease` | diseases | 治愈指定疾病（数组，存放疾病ID） |
-| `obtain_achievement` | stats.achievements_obtained | 获得指定成就（数组） |
+| `obtain_achievement` | stats.achievements_obtained + stats.achievements | 获得指定成就（写入两个数组） |
 
 ### 示例
 

@@ -795,7 +795,7 @@ h1 {
 
 .ending-empty {
   font-size: 13px;
-  color: #666;
+  color: #999;
   padding: 12px;
   text-align: center;
   letter-spacing: 1px;
@@ -863,4 +863,153 @@ h1 {
   border-color: #fff;
   background: #fff;
   color: #000;
+}
+
+/* ── 结束页：全部变量按钮 ── */
+.ending-btn-detail {
+  background: transparent;
+  border: 1px solid #666;
+  color: #fff;
+}
+.ending-btn-detail:hover,
+.ending-btn-detail:active {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+/* ── 玩家全部变量详情弹窗 ── */
+.ending-detail-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  background: rgba(0,0,0,0.85);
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px;
+  overflow-y: auto;
+}
+.ending-detail-modal.active {
+  display: flex;
+}
+.ending-detail-container {
+  width: 100%;
+  max-width: 420px;
+  background: #000;
+  border: 1px solid #333;
+  margin-top: 20px;
+}
+.ending-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #333;
+}
+.ending-detail-title {
+  font-size: 11px;
+  font-weight: 300;
+  color: #999;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.ending-detail-close {
+  background: none;
+  border: none;
+  color: #666;
+  font-size: 22px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+.ending-detail-close:hover {
+  color: #fff;
+}
+.ending-detail-body {
+  padding: 12px 16px;
+  overflow-y: auto;
+  max-height: calc(100vh - 100px);
+}
+.ending-detail-section {
+  margin-bottom: 16px;
+}
+.ending-detail-section:last-child {
+  margin-bottom: 0;
+}
+.ending-detail-section-title {
+  font-size: 9px;
+  font-weight: 300;
+  color: #666;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #1a1a1a;
+}
+.ending-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 16px;
+}
+.ending-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+}
+.ending-detail-row-full {
+  grid-column: 1 / -1;
+}
+.ending-detail-label {
+  font-size: 11px;
+  color: #666;
+  white-space: nowrap;
+}
+.ending-detail-value {
+  font-size: 12px;
+  color: #fff;
+  text-align: right;
+  word-break: break-all;
+}
+.ending-detail-bar-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+.ending-detail-bar-label {
+  font-size: 11px;
+  color: #666;
+  width: 36px;
+  flex-shrink: 0;
+}
+.ending-detail-bar-track {
+  flex: 1;
+  height: 6px;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+.ending-detail-bar-fill {
+  height: 100%;
+  background: #fff;
+  transition: width 0.3s ease;
+}
+.ending-detail-bar-val {
+  font-size: 11px;
+  color: #fff;
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.ending-detail-achievements-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ending-detail-achievement-item {
+  font-size: 11px;
+  color: #999;
+  padding: 2px 0;
 }

@@ -21,6 +21,7 @@ const { sampleDepth } = require('../start/Start_process_function/2.js');
 const { sampleDis } = require('../start/Start_process_function/3.js');
 const { randVs30 } = require('../start/Start_process_function/4.js');
 const { sampleEarthquakeDuration, sampleEarthquakeIntensity } = require('../start/Start_process_function/6.js');
+const { calcRrup } = require('../start/Start_process_function/Rrup.js');
 
 // ==================== 配置 ====================
 
@@ -223,7 +224,7 @@ function writeLocalSave(username, state, callback) {
   const worddataKeys = [
     'gameMode', 'magnitude', 'depth', 'distance', 'fault', 'ifbigs',
     'vs30', 'landform', 'weather', 'doppler', 'earthquakeDuration', 'earthquakeIntensity',
-    'buildingHeight', 'playerHeight', 'playerOccupation', 'playerHobby',
+    'rrup', 'buildingHeight', 'playerHeight', 'playerOccupation', 'playerHobby',
     'playerLocation', 'playerBuildingStructure', 'buildingCollapsed',
     'startTime', 'nowTime', 'elapsedMinutes', 'round', 'isCompleted', 'eventHistory',
     'pWaveTime', 'sWaveTime', 'warningDelay',
@@ -883,6 +884,12 @@ function handleAPI(url, data, res, req) {
       Vs30: state.vs30, Landform: state.landform, Fault: state.fault, Ifbigs: state.ifbigs
     }).toFixed(2));
 
+    // 7. 断层距计算（基于 Wells & Coppersmith 1994）
+    state.rrup = Number(calcRrup({
+      Magnitude: state.magnitude, Distance: state.distance, Depth: state.depth,
+      Fault: state.fault, Doppler: state.doppler
+    }).toFixed(2));
+
     // ============== 地震预警：P波/S波到达时间 ==============
     const P_WAVE_SPEED = 5.5;  // km/s
     const S_WAVE_SPEED = 3.5;  // km/s
@@ -924,6 +931,7 @@ function handleAPI(url, data, res, req) {
     console.log(`│  烈度    │ ${String(state.earthquakeIntensity).padEnd(3)} 度 (中国标准)`);
     console.log(`│  深度    │ ${String(state.depth).padEnd(3)} km`);
     console.log(`│  震中距  │ ${String(state.distance).padEnd(4)} km`);
+    console.log(`│  断层距  │ ${String(state.rrup).padEnd(4)} km`);
     console.log(`│  持时    │ ${String(state.earthquakeDuration).padEnd(4)} s (D5-95)`);
     console.log(`│  断层    │ ${faultCN}`);
     console.log(`│  地貌    │ ${landCN}`);

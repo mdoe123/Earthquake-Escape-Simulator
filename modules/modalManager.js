@@ -19,6 +19,9 @@ class ModalManager {
     // 结束页面按钮
     this.endingRestartBtn = document.getElementById('endingRestart');
     this.endingMenuBtn = document.getElementById('endingMenu');
+    this.endingDetailBtn = document.getElementById('endingDetail');
+    this.endingDetailModal = document.getElementById('endingDetailModal');
+    this.endingDetailCloseBtn = document.getElementById('endingDetailClose');
     
     // 绑定事件
     this._bindEvents();
@@ -67,6 +70,21 @@ class ModalManager {
       this.endingMenuBtn.addEventListener('click', async () => {
         await this.gameAPI.persistSave(this.gameState.state);
         window.location.href = 'index.html';
+      });
+    }
+    if (this.endingDetailBtn) {
+      this.endingDetailBtn.addEventListener('click', () => {
+        this.gameUI.showEndingDetail(this.gameState.state);
+      });
+    }
+    if (this.endingDetailCloseBtn) {
+      this.endingDetailCloseBtn.addEventListener('click', () => {
+        this.endingDetailModal.classList.remove('active');
+      });
+    }
+    if (this.endingDetailModal) {
+      this.endingDetailModal.addEventListener('click', (e) => {
+        if (e.target === this.endingDetailModal) this.endingDetailModal.classList.remove('active');
       });
     }
     
