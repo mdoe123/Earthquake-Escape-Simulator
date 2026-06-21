@@ -14,6 +14,7 @@ const saveInfoModal = document.getElementById('saveInfoModal');
 const statusBar = document.getElementById('statusBar');
 const eventLogEl = document.getElementById('eventLog');
 const actionButtonsEl = document.getElementById('actionButtons');
+const endingOverlay = document.getElementById('endingOverlay');
 
 // ==================== 服务端交互 ====================
 
@@ -197,19 +198,140 @@ function closeSaveInfoModal() {
 }
 async function returnToMenu() { await persistSave(); closeSaveInfoModal(); window.location.href = 'index.html'; }
 
+// ==================== 结束页面 ====================
+
+function calculateScore(state) {
+  const s = state.stats;
+  const dead = s.life <= 0;
+  const round = state.round || 1;
+  const intensity = state.earthquakeIntensity || 0;
+
+  if (dead) {
+    if (round >= 30 && intensity >= 8) return 'C';
+    if (round >= 10) return 'C';
+    if (round >= 3) return 'D';
+    return 'D';
+  }
+  if (s.life >= 80 && s.panic <= 20 && round >= 20) return 'S';
+  if (s.life >= 50 && s.panic <= 40) return 'A';
+  if (s.health >= 40) return 'B';
+  return 'C';
+}
+
+function getScoreLabel(score) {
+  const map = { S: '完美存活', A: '优秀', B: '良好', C: '勉强存活', D: '不幸遇难' };
+  return map[score] || '';
+}
+
+function getScoreColor(score) {
+  const map = { S: '#ffd700', A: '#4caf50', B: '#2196f3', C: '#ff9800', D: '#f44336' };
+  return map[score] || '#fff';
+}
+
+function generateNarrative(state, alive) {
+  const intensity = state.earthquakeIntensity || 0;
+  const round = state.round || 1;
+  const days = Math.floor((state.elapsedMinutes || 0) / (24 * 60)) + 1;
+  const mag = state.magnitude || 0;
+  const distance = state.distance || 0;
+
+  if (alive) {
+    return `你在 M${mag} 级地震中存活了 ${days} 天，经历了 ${round} 次生死抉择。烈度 ${intensity} 度的震动和 ${distance} 公里的震中距离没有击垮你。虽然伤痕累累，但你活下来了。`;
+  }
+  return `${days} 天后，你的生命在废墟中画上了句号。你经历了 ${round} 次抉择，在 M${mag} 级地震中坚持了 ${days} 天。每一个选择，都曾让希望延续了更久。`;
+}
+
+function showEndingPage(alive) {
+  const score = calculateScore(gameState);
+  const s = gameState.stats;
+
+  // 标题
+  const titleEl = document.getElementById('endingTitle');
+  titleEl.textContent = alive ? '生存报告' : '游戏结束';
+  titleEl.style.color = alive ? '#4caf50' : '#f44336';
+
+  // 评分
+  const scoreEl = document.getElementById('endingScore');
+  scoreEl.textContent = score;
+  scoreEl.style.color = getScoreColor(score);
+  scoreEl.title = getScoreLabel(score);
+
+  // 叙事
+  document.getElementById('endingNarrative').textContent = generateNarrative(gameState, alive);
+
+  // 地震参数
+  document.getElementById('endingParams').innerHTML = `
+    <div class="ending-param"><span class="ep-label">震级</span><span class="ep-value">M ${gameState.magnitude || '-'}</span></div>
+    <div class="ending-param"><span class="ep-label">烈度</span><span class="ep-value">${gameState.earthquakeIntensity || '-'} 度</span></div>
+    <div class="ending-param"><span class="ep-label">深度</span><span class="ep-value">${gameState.depth || '-'} km</span></div>
+    <div class="ending-param"><span class="ep-label">震中距</span><span class="ep-value">${gameState.distance || '-'} km</span></div>
+    <div class="ending-param"><span class="ep-label">持时</span><span class="ep-value">${gameState.earthquakeDuration || '-'} s</span></div>
+  `;
+
+  // 最终状态
+  document.getElementById('endingStats').innerHTML = `
+    <div class="ending-stat"><span class="es-label">回合</span><span class="es-value">${gameState.round}</span></div>
+    <div class="ending-stat"><span class="es-label">存活时间</span><span class="es-value">${gameState.nowTime}</span></div>
+    <div class="ending-stat"><span class="es-label">体力</span><span class="es-value">${s.stamina}</span></div>
+    <div class="ending-stat"><span class="es-label">恐慌</span><span class="es-value">${s.panic}</span></div>
+    <div class="ending-stat"><span class="es-label">健康</span><span class="es-value">${s.health}</span></div>
+    <div class="ending-stat"><span class="es-label">游玩时长</span><span class="es-value">${formatPlaytime(Date.now() - playStartTime)}</span></div>
+  `;
+
+  // 成就
+  const achievements = s.achievements || [];
+  const achSection = document.getElementById('endingAchievementsSection');
+  const achContainer = document.getElementById('endingAchievements');
+  if (achievements.length > 0) {
+    achSection.style.display = 'block';
+    let html = '';
+    for (const aid of achievements) {
+      const ach = AchievementEngine.getAchievementById(aid);
+      if (ach) {
+        html += '<div class="ending-achievement">🏆 <strong>' + ach.标题 + '</strong> — ' + ach.内容 + '</div>';
+      }
+    }
+    achContainer.innerHTML = html;
+  } else {
+    achSection.style.display = 'none';
+  }
+
+  // 事件回顾
+  const history = gameState.eventHistory || [];
+  let timelineHtml = '';
+  if (history.length > 0) {
+    const eventMap = {};
+    for (const e of allEvents) eventMap[e.id] = e;
+    for (let i = 0; i < history.length; i++) {
+      const ev = eventMap[history[i]];
+      if (ev) {
+        timelineHtml += '<div class="ending-timeline-item"><span class="eti-id">#' + ev.id + '</span> ' + ev.title + '</div>';
+      }
+    }
+  }
+  document.getElementById('endingTimeline').innerHTML = timelineHtml || '<div class="ending-empty">暂无记录</div>';
+
+  // 显示
+  endingOverlay.classList.add('active');
+  // 滚动到顶部
+  endingOverlay.scrollTop = 0;
+}
+
+function hideEndingPage() {
+  endingOverlay.classList.remove('active');
+}
+
 // ==================== 事件引擎 ====================
 
 let aiGeneratedEvent = null; // 保存 AI 生成的事件，用于撤回/重试
 
 function renderEvent(ev) {
   if (!ev) {
-    appendLog('system', '四周暂时安静了下来，你获得了片刻喘息的机会');
-    actionButtonsEl.innerHTML = `
-      <button class="btn action-btn" id="actionContinue">继 续</button>
-      <button class="btn action-btn ai-btn" id="actionAIGenerate">🤖 AI 生成事件</button>
-    `;
-    document.getElementById('actionContinue').addEventListener('click', () => advanceToNextEvent());
-    document.getElementById('actionAIGenerate').addEventListener('click', () => requestAIEvent());
+    // 没有更多事件 → 显示结束页面（存活结局）
+    appendLog('system', '四周安静了下来。你环顾四周，确认自己已经安全了……');
+    actionButtonsEl.innerHTML = '';
+    gameState.isCompleted = true;
+    persistSave().then(() => showEndingPage(true));
     return;
   }
 
@@ -261,7 +383,6 @@ async function requestAIEvent() {
 
     if (data.success && data.event) {
       aiGeneratedEvent = data.event;
-      // 移除 loading 日志，换成成功
       const loadingEntry = eventLogEl.lastElementChild;
       if (loadingEntry && loadingEntry.textContent.includes('AI 正在分析')) {
         loadingEntry.remove();
@@ -351,10 +472,10 @@ async function handleChoice(choiceIndex) {
   // 检查死亡
   if (gameState.stats.life <= 0) {
     appendLog('death', '你的生命值降到了零，在废墟之中，意识逐渐模糊……');
-    actionButtonsEl.innerHTML = '<button class="btn" id="actionGameOver">返 回 主 菜 单</button>';
-    document.getElementById('actionGameOver').addEventListener('click', async () => {
-      gameState.isCompleted = true; await persistSave(); window.location.href = 'index.html';
-    });
+    await saveGameState();
+    gameState.isCompleted = true;
+    await persistSave();
+    showEndingPage(false);
     return;
   }
 
@@ -434,6 +555,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   bodyModal.addEventListener('click', (e) => { if (e.target === bodyModal) closeBodyModal(); });
   saveInfoModal.addEventListener('click', (e) => { if (e.target === saveInfoModal) closeSaveInfoModal(); });
   window.addEventListener('beforeunload', () => { persistSave(); });
+
+  // 结束页面按钮
+  document.getElementById('endingRestart').addEventListener('click', async () => {
+    await persistSave();
+    // 清除存档标记，重新开始
+    gameState = null;
+    window.location.reload();
+  });
+  document.getElementById('endingMenu').addEventListener('click', async () => {
+    await persistSave();
+    window.location.href = 'index.html';
+  });
 
   // 开局
   if (gameState.eventHistory && gameState.eventHistory.length === 0) {
