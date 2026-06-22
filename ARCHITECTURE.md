@@ -247,20 +247,20 @@ EEW 预警阶段
   magnitude: 7.5,          // 震级
   depth: 12,               // 深度 (km)
   distance: 35,            // 震中距 (km)
-  fault: 'reverse',        // 断层类型 (Normal/reverse/Strikeslip)
+  fault: '逆断层',         // 断层类型
   earthquakeIntensity: 8,  // 烈度
   earthquakeDuration: 25,  // 持时 (s)
   vs30: 320,               // Vs30 (m/s)
 
-  // 游戏环境 (存储英文原始值，UI 层通过查表映射中文)
-  landform: 'Plain',       // 地貌 (Basin/Plain/Karst/LoessPlateau/Coast/alluvialfan)
-  weather: 'HeavyRain',    // 天气 (HeavyRain/Blizzard/ColdWave/Typhoon/HighTemperature/None)
+  // 游戏环境
+  landform: '平原',        // 地貌
+  weather: '晴',           // 天气
   buildingHeight: 6,       // 建筑层数
   playerHeight: 3,         // 所在楼层
-  playerOccupation: [1],   // 职业 (1=学生,2=工人,3=农民,4=医生,5=警察,6=消防员)
-  playerHobby: [3],        // 爱好 (1=火车迷,2=业余无线电,3=救援队员,4=防震救灾)
-  playerLocation: 0,       // 位置 (venues.json 中的 ID)
-  playerBuildingStructure: 5, // 建筑结构 (1=钢,2=钢筋混凝土,3=砌体,4=砖木,5=框架,6=剪力墙,7=框架-剪力墙)
+  playerOccupation: '学生',// 职业
+  playerHobby: '跑步',     // 爱好
+  playerLocation: '教室',  // 位置
+  playerBuildingStructure: '框架',
 
   // EEW预警
   pWaveTime: 12000,        // P波到达时间 (ms)

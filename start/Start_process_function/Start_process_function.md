@@ -132,9 +132,8 @@ Doppler ────→ Rrup.js
   └─ /api/game/start
      ├─ 1.js → Magnitude
      ├─ 2.js → Depth
-     ├─ generateFaultData() (内联于 server.js，5.js 磁盘文件为空) → Fault/Landform/Weather/Doppler/Ifbigs
+     ├─ 5.js → Fault/Landform/Weather/Doppler/Ifbigs
      ├─ 4.js → Vs30
      ├─ 3.js → Distance
-     ├─ 6.js → Duration + Intensity
-     └─ Rrup.js → Rrup
+     └─ 6.js → Duration + Intensity
 ```
