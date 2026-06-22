@@ -200,25 +200,34 @@ function getUserSaveDir(username) {
 }
 
 /**
- * 获取单个存档目录（用户名_时间戳）
+ * 获取单个存档目录（saveId 级）
  * @param {string} username
- * @param {string} saveName
+ * @param {string} saveId
  * @returns {string}
  */
-function getSaveDir(username, saveName) {
-  return path.join(getUserSaveDir(username), saveName);
+function getSaveDir(username, saveId) {
+  return path.join(getUserSaveDir(username), saveId);
 }
 
 /**
- * 写入存档到本地
+ * 写入存档到本地（多存档 + 快照）
+ * 目录结构：save/<username>/<saveId>/latest.json + meta.json + snapshots/<timestamp>/worddata.json
  * @param {string} username
  * @param {object} state
- * @param {function} callback(err, saveName, createdAt)
+ * @param {function} callback(err, saveId, createdAt)
  */
 function writeLocalSave(username, state, callback) {
-  const saveName = `${username}_${Date.now()}`;
-  const saveDir = getSaveDir(username, saveName);
-  const worddataPath = path.join(saveDir, 'worddata.json');
+  // 新游戏没有 saveId 时生成一个
+  if (!state.saveId) {
+    state.saveId = `${username}_${Date.now()}`;
+  }
+  const saveId = state.saveId;
+  const saveDir = getSaveDir(username, saveId);
+  const latestPath = path.join(saveDir, 'latest.json');
+  const metaPath = path.join(saveDir, 'meta.json');
+  const snapshotName = `${username}_${Date.now()}`;
+  const snapshotDir = path.join(saveDir, 'snapshots', snapshotName);
+  const snapshotPath = path.join(snapshotDir, 'worddata.json');
 
   // 分离 worddata 和 playerdata
   const worddataKeys = [
@@ -228,7 +237,7 @@ function writeLocalSave(username, state, callback) {
     'playerLocation', 'playerBuildingStructure', 'buildingCollapsed',
     'startTime', 'nowTime', 'elapsedMinutes', 'round', 'isCompleted', 'eventHistory',
     'pWaveTime', 'sWaveTime', 'warningDelay',
-    'eewReceived', 'lastChoiceIndex', 'lastChoiceText', 'eewDecisions'
+    'eewReceived', 'lastChoiceIndex', 'lastChoiceText', 'eewDecisions', 'saveId'
   ];
   const playerdataKeys = ['stats', 'diseases', 'limbs'];
 
@@ -237,37 +246,63 @@ function writeLocalSave(username, state, callback) {
   for (const key of worddataKeys) worddata[key] = state[key] !== undefined ? state[key] : null;
   for (const key of playerdataKeys) playerdata[key] = state[key] !== undefined ? state[key] : null;
 
-  // 创建存档目录
-  fs.mkdir(saveDir, { recursive: true }, (err) => {
+  const content = JSON.stringify({ worddata, playerdata }, null, 2);
+
+  // 创建快照目录
+  fs.mkdir(snapshotDir, { recursive: true }, (err) => {
     if (err) {
       console.error(`[存档] 创建目录失败:`, err.message);
       if (callback) callback(err);
       return;
     }
 
-    const content = JSON.stringify({ worddata, playerdata }, null, 2);
-    fs.writeFile(worddataPath, content, 'utf8', (err) => {
-      if (err) {
-        console.error(`[存档] 写入失败:`, err.message);
-        if (callback) callback(err);
-      } else {
-        const createdAt = new Date().toISOString();
-        console.log(`[存档] 写入成功: ${saveName}`);
-        if (callback) callback(null, saveName, createdAt);
-      }
+    // 1. 写入快照（保留历史）
+    fs.writeFile(snapshotPath, content, 'utf8', (err) => {
+      if (err) console.error(`[存档] 快照写入失败:`, err.message);
+
+      // 2. 覆盖写入 latest.json
+      fs.writeFile(latestPath, content, 'utf8', (err) => {
+        if (err) {
+          console.error(`[存档] latest 写入失败:`, err.message);
+          if (callback) callback(err);
+          return;
+        }
+
+        // 3. 更新 meta.json（保留原始 createdAt）
+        let createdAt = new Date().toISOString();
+        try {
+          const existingMeta = fs.readFileSync(metaPath, 'utf8');
+          const parsed = JSON.parse(existingMeta);
+          if (parsed.createdAt) createdAt = parsed.createdAt;
+        } catch (e) {}
+        const meta = {
+          saveId,
+          createdAt,
+          updatedAt: new Date().toISOString(),
+          round: state.round || 1,
+          gameMode: state.gameMode || '',
+          isCompleted: !!state.isCompleted
+        };
+        fs.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8', (err) => {
+          if (err) console.error(`[存档] meta 写入失败:`, err.message);
+          console.log(`[存档] 写入成功: ${saveId} (快照: ${snapshotName})`);
+          if (callback) callback(null, saveId, meta.createdAt);
+        });
+      });
     });
   });
 }
 
 /**
- * 读取单个存档
+ * 读取单个存档（从 latest.json）
  * @param {string} username
- * @param {string} saveName
+ * @param {string} saveId
  * @param {function} callback(err, state, meta)
  */
-function readLocalSave(username, saveName, callback) {
-  const filePath = path.join(getSaveDir(username, saveName), 'worddata.json');
-  fs.readFile(filePath, 'utf8', (err, content) => {
+function readLocalSave(username, saveId, callback) {
+  const saveDir = getSaveDir(username, saveId);
+  const latestPath = path.join(saveDir, 'latest.json');
+  fs.readFile(latestPath, 'utf8', (err, content) => {
     if (err) {
       console.error(`[存档] 读取失败:`, err.message);
       callback(err);
@@ -278,13 +313,14 @@ function readLocalSave(username, saveName, callback) {
       const worddata = data.worddata || {};
       const playerdata = data.playerdata || {};
       const state = { ...worddata, ...playerdata };
-      const stat = fs.statSync(filePath);
-      const meta = {
-        saveName: saveName,
-        createdAt: stat.birthtime.toISOString(),
-        updatedAt: stat.mtime.toISOString()
-      };
-      console.log(`[存档] 读取成功: ${saveName}`);
+      // 读取 meta.json
+      const metaPath = path.join(saveDir, 'meta.json');
+      let meta = { saveId };
+      try {
+        const metaContent = fs.readFileSync(metaPath, 'utf8');
+        meta = JSON.parse(metaContent);
+      } catch (e) {}
+      console.log(`[存档] 读取成功: ${saveId}`);
       callback(null, state, meta);
     } catch (e) {
       console.error(`[存档] 解析失败:`, e.message);
@@ -294,10 +330,10 @@ function readLocalSave(username, saveName, callback) {
 }
 
 /**
- * 列出用户所有存档
+ * 列出用户所有存档（从 meta.json 读取）
  * @param {string} username
  * @param {function} callback(err, saves)
- *   saves: [{ saveName, createdAt, updatedAt, round, isCompleted, hasWorddata }]
+ *   saves: [{ saveId, createdAt, updatedAt, round, gameMode, isCompleted }]
  */
 function listUserSaves(username, callback) {
   const userDir = getUserSaveDir(username);
@@ -314,31 +350,44 @@ function listUserSaves(username, callback) {
     if (entries.length === 0) return callback(null, []);
 
     entries.forEach(entry => {
-      if (!entry.isDirectory()) return checkDone();
+      if (!entry.isDirectory()) return;
       pending++;
-      const saveName = entry.name;
-      const filePath = path.join(userDir, saveName, 'worddata.json');
-      fs.readFile(filePath, 'utf8', (err, content) => {
+      const saveId = entry.name;
+      const metaPath = path.join(userDir, saveId, 'meta.json');
+      fs.readFile(metaPath, 'utf8', (err, content) => {
         if (err) {
-          checkDone();
+          // 兼容旧格式存档（无 meta.json，读 worddata.json）
+          const oldPath = path.join(userDir, saveId, 'worddata.json');
+          fs.readFile(oldPath, 'utf8', (err2, oldContent) => {
+            if (!err2) {
+              try {
+                const data = JSON.parse(oldContent);
+                const wd = data.worddata || {};
+                const stat = fs.statSync(oldPath);
+                saves.push({
+                  saveId,
+                  createdAt: stat.birthtime.toISOString(),
+                  updatedAt: stat.mtime.toISOString(),
+                  round: wd.round || 1,
+                  gameMode: wd.gameMode || '',
+                  isCompleted: !!wd.isCompleted
+                });
+              } catch (e) {}
+            }
+            checkDone();
+          });
           return;
         }
         try {
-          const data = JSON.parse(content);
-          const wd = data.worddata || {};
-          const stat = fs.statSync(filePath);
-          saves.push({
-            saveName,
-            createdAt: stat.birthtime.toISOString(),
-            updatedAt: stat.mtime.toISOString(),
-            round: wd.round || 1,
-            gameMode: wd.gameMode || '',
-            isCompleted: !!wd.isCompleted
-          });
+          const meta = JSON.parse(content);
+          saves.push(meta);
         } catch (e) {}
         checkDone();
       });
     });
+
+    // 如果没有子目录，直接返回空列表
+    if (pending === 0) return callback(null, []);
 
     function checkDone() {
       pending--;
@@ -354,17 +403,17 @@ function listUserSaves(username, callback) {
 /**
  * 删除存档
  * @param {string} username
- * @param {string} saveName
+ * @param {string} saveId
  * @param {function} callback(err)
  */
-function deleteLocalSave(username, saveName, callback) {
-  const dir = getSaveDir(username, saveName);
+function deleteLocalSave(username, saveId, callback) {
+  const dir = getSaveDir(username, saveId);
   fs.rm(dir, { recursive: true, force: true }, (err) => {
     if (err) {
       console.error(`[存档] 删除失败:`, err.message);
       if (callback) callback(err);
     } else {
-      console.log(`[存档] 删除成功: ${saveName}`);
+      console.log(`[存档] 删除成功: ${saveId}`);
       if (callback) callback(null);
     }
   });
@@ -380,7 +429,7 @@ function getLatestSave(username, callback) {
     if (err) return callback(err);
     if (saves.length === 0) return callback(null, null, null);
     const latest = saves[0];
-    readLocalSave(username, latest.saveName, (err, state, meta) => {
+    readLocalSave(username, latest.saveId, (err, state, meta) => {
       if (err) return callback(err);
       callback(null, state, meta);
     });
@@ -769,25 +818,19 @@ function handleAPI(url, data, res, req) {
   } else if (url === '/api/game/has-save') {
     const username = getUsernameFromToken(req);
     if (!username) return sendJson(res, 401, { error: '未登录' });
-    getLatestSave(username, (err, state, meta) => {
+    listUserSaves(username, (err, saves) => {
       if (err) return sendJson(res, 500, { error: '查询失败' });
-      if (!state) return sendJson(res, 200, { hasSave: false });
-      // 仅返回存档信息，不覆盖当前会话缓存（避免丢失未保存进度）
-      // 会话缓存恢复由 /api/game/load 显式调用
-      sendJson(res, 200, {
-        hasSave: true,
-        state,
-        saveName: meta.saveName
-      });
+      if (saves.length === 0) return sendJson(res, 200, { hasSave: false });
+      sendJson(res, 200, { hasSave: true, saves });
     });
 
   // ==================== 加载指定存档 ====================
   } else if (url === '/api/game/load') {
     const username = getUsernameFromToken(req);
     if (!username) return sendJson(res, 401, { error: '未登录' });
-    const { saveName } = data;
-    if (!saveName) return sendJson(res, 400, { error: '缺少存档名' });
-    readLocalSave(username, saveName, (err, state, meta) => {
+    const { saveId } = data;
+    if (!saveId) return sendJson(res, 400, { error: '缺少存档ID' });
+    readLocalSave(username, saveId, (err, state, meta) => {
       if (err) return sendJson(res, 404, { error: '存档不存在' });
       setPlayerState(username, state);
       sendJson(res, 200, { success: true, state, meta });
@@ -803,7 +846,7 @@ function handleAPI(url, data, res, req) {
       sendJson(res, 200, {
         hasSave: true,
         username: username,
-        saveName: meta.saveName,
+        saveId: meta.saveId,
         round: state.round || 1,
         createdAt: meta.createdAt,
         updatedAt: meta.updatedAt
@@ -961,9 +1004,9 @@ function handleAPI(url, data, res, req) {
 
     setPlayerState(username, state);
     // 写入本地存档
-    writeLocalSave(username, state, (err, saveName) => {
+    writeLocalSave(username, state, (err, saveId) => {
       if (err) return sendJson(res, 500, { error: '保存失败' });
-      sendJson(res, 200, { success: true, state, saveName });
+      sendJson(res, 200, { success: true, state, saveId });
     });
 
   // ==================== 获取当前会话状态 ====================
@@ -1002,9 +1045,9 @@ function handleAPI(url, data, res, req) {
     const state = data.state || getPlayerState(username);
     if (!state) return sendJson(res, 400, { error: '无游戏状态' });
     if (data.state) setPlayerState(username, state);
-    writeLocalSave(username, state, (err, saveName) => {
+    writeLocalSave(username, state, (err, saveId) => {
       if (err) return sendJson(res, 500, { error: '保存失败' });
-      sendJson(res, 200, { success: true, saveName });
+      sendJson(res, 200, { success: true, saveId });
     });
 
   // ==================== 结档（标记 isCompleted） ====================
@@ -1014,18 +1057,18 @@ function handleAPI(url, data, res, req) {
     const state = getPlayerState(username) || createDefaultPlayerState();
     state.isCompleted = true;
     setPlayerState(username, state);
-    writeLocalSave(username, state, (err, saveName) => {
+    writeLocalSave(username, state, (err, saveId) => {
       if (err) return sendJson(res, 500, { error: '结档失败' });
-      sendJson(res, 200, { success: true, saveName });
+      sendJson(res, 200, { success: true, saveId });
     });
 
   // ==================== 删除存档 ====================
   } else if (url === '/api/game/delete-save') {
     const username = getUsernameFromToken(req);
     if (!username) return sendJson(res, 401, { error: '未登录' });
-    const { saveName } = data || {};
-    if (!saveName) return sendJson(res, 400, { error: '缺少存档名' });
-    deleteLocalSave(username, saveName, (err) => {
+    const { saveId } = data || {};
+    if (!saveId) return sendJson(res, 400, { error: '缺少存档ID' });
+    deleteLocalSave(username, saveId, (err) => {
       if (err) return sendJson(res, 500, { error: '删除失败' });
       sendJson(res, 200, { success: true });
     });
@@ -1147,11 +1190,10 @@ const server = http.createServer((req, res) => {
     if (req.url === '/api/game/has-save') {
       const username = getUsernameFromToken(req);
       if (!username) return sendJson(res, 401, { error: '未登录' });
-      getLatestSave(username, (err, state, meta) => {
+      listUserSaves(username, (err, saves) => {
         if (err) return sendJson(res, 500, { error: '查询失败' });
-        if (!state) return sendJson(res, 200, { hasSave: false });
-        // 不覆盖会话缓存，仅返回存档信息
-        sendJson(res, 200, { hasSave: true, state, saveName: meta.saveName });
+        if (saves.length === 0) return sendJson(res, 200, { hasSave: false });
+        sendJson(res, 200, { hasSave: true, saves });
       });
       return;
     }
@@ -1166,7 +1208,7 @@ const server = http.createServer((req, res) => {
         sendJson(res, 200, {
           hasSave: true,
           username: username,
-          saveName: meta.saveName,
+          saveId: meta.saveId,
           round: state.round || 1,
           createdAt: meta.createdAt,
           updatedAt: meta.updatedAt

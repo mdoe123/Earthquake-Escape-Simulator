@@ -1035,3 +1035,53 @@ h1 {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 1; }
 }
+
+/* ==================== 存档列表 ==================== */
+.save-list {
+  max-height: 400px;
+  overflow-y: auto;
+  margin: 10px 0;
+}
+
+.save-item {
+  border: 1px solid #333;
+  padding: 12px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: #111;
+}
+
+.save-item-info {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.save-mode {
+  font-weight: bold;
+  color: #fff;
+}
+
+.save-round {
+  color: #999;
+}
+
+.save-status {
+  font-size: 0.85em;
+}
+
+.save-item-time {
+  font-size: 0.8em;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.save-item-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.save-item-actions .btn {
+  padding: 4px 16px;
+  font-size: 0.85em;
+}

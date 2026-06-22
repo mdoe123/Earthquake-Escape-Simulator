@@ -104,8 +104,10 @@ document.getElementById('submitBtn').addEventListener('click', handleSubmit);
 
 // ==================== 存档检测与继续游戏 ====================
 
+const MODE_CN = { 'Random': '随机模拟', 'History': '历史模拟', 'Custom': '自定义模拟' };
+
 /**
- * 检查是否有存档，有则弹窗提示
+ * 检查是否有存档，有则弹出存档列表
  */
 async function checkAndHandleSave() {
   const token = localStorage.getItem('token');
@@ -114,14 +116,12 @@ async function checkAndHandleSave() {
   try {
     const response = await fetch('/api/game/has-save', {
       method: 'GET',
-      headers: {
-        'Authorization': 'Bearer ' + token
-      }
+      headers: { 'Authorization': 'Bearer ' + token }
     });
     const data = await response.json();
 
     if (data.hasSave) {
-      // 有存档，弹出继续游戏弹窗
+      renderSaveList(data.saves);
       continueModal.classList.add('active');
     }
   } catch (e) {
@@ -130,66 +130,97 @@ async function checkAndHandleSave() {
 }
 
 /**
- * 继续游戏
+ * 渲染存档列表
  */
-async function continueGame() {
-  const token = localStorage.getItem('token');
-  const response = await fetch('/api/game/state', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + token
-    },
-    body: '{}'
+function renderSaveList(saves) {
+  const list = document.getElementById('saveList');
+  list.innerHTML = '';
+
+  saves.forEach(save => {
+    const item = document.createElement('div');
+    item.className = 'save-item';
+    const modeText = MODE_CN[save.gameMode] || save.gameMode || '未知';
+    const statusText = save.isCompleted ? '已结束' : '进行中';
+    const created = new Date(save.createdAt).toLocaleString('zh-CN');
+    const updated = new Date(save.updatedAt).toLocaleString('zh-CN');
+    item.innerHTML = `
+      <div class="save-item-info">
+        <span class="save-mode">${modeText}</span>
+        <span class="save-round">第 ${save.round} 回合</span>
+        <span class="save-status">${statusText}</span>
+      </div>
+      <div class="save-item-time">创建: ${created} | 更新: ${updated}</div>
+      <div class="save-item-actions">
+        <button class="btn btn-load" data-save-id="${save.saveId}">继续</button>
+        <button class="btn btn-outline btn-delete" data-save-id="${save.saveId}">删除</button>
+      </div>
+    `;
+    list.appendChild(item);
   });
-  const data = await response.json();
-  if (data.success) {
-    continueModal.classList.remove('active');
-    window.location.href = 'game.html';
-  }
+
+  // 绑定继续按钮
+  list.querySelectorAll('.btn-load').forEach(btn => {
+    btn.addEventListener('click', () => loadSave(btn.dataset.saveId));
+  });
+  // 绑定删除按钮
+  list.querySelectorAll('.btn-delete').forEach(btn => {
+    btn.addEventListener('click', () => deleteSave(btn.dataset.saveId));
+  });
 }
 
 /**
- * 放弃存档，开始新游戏
+ * 加载指定存档
  */
-async function discardSaveAndNewGame() {
+async function loadSave(saveId) {
   const token = localStorage.getItem('token');
-  // 获取最新存档名
-  let saveName = null;
   try {
-    const res = await fetch('/api/game/save-info', {
-      method: 'GET',
-      headers: { 'Authorization': 'Bearer ' + token }
-    });
-    const info = await res.json();
-    if (info.hasSave) saveName = info.saveName;
-  } catch (e) {}
-
-  if (saveName) {
-    try {
-      await fetch('/api/game/delete-save', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ saveName })
-      });
-    } catch (e) {}
-  }
-  // 清空当前会话缓存
-  try {
-    await fetch('/api/game/clear-session', {
+    const response = await fetch('/api/game/load', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + token
       },
-      body: '{}'
+      body: JSON.stringify({ saveId })
     });
-  } catch (e) {}
-  continueModal.classList.remove('active');
-  openModeModal();
+    const data = await response.json();
+    if (data.success) {
+      continueModal.classList.remove('active');
+      window.location.href = 'game.html';
+    }
+  } catch (e) {
+    console.error('加载存档失败:', e);
+  }
+}
+
+/**
+ * 删除指定存档
+ */
+async function deleteSave(saveId) {
+  if (!confirm('确定删除这个存档吗？此操作不可撤销。')) return;
+  const token = localStorage.getItem('token');
+  try {
+    await fetch('/api/game/delete-save', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ saveId })
+    });
+    // 刷新存档列表
+    const response = await fetch('/api/game/has-save', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await response.json();
+    if (data.hasSave) {
+      renderSaveList(data.saves);
+    } else {
+      continueModal.classList.remove('active');
+    }
+  } catch (e) {
+    console.error('删除存档失败:', e);
+  }
 }
 
 /**
@@ -199,8 +230,6 @@ function cancelContinue() {
   continueModal.classList.remove('active');
 }
 
-document.getElementById('continueGameBtn').addEventListener('click', continueGame);
-document.getElementById('discardSaveBtn').addEventListener('click', discardSaveAndNewGame);
 document.getElementById('cancelContinueBtn').addEventListener('click', cancelContinue);
 
 // ==================== 模式选择模块 ====================
@@ -257,7 +286,22 @@ document.getElementById('newGameBtn').addEventListener('click', async () => {
 document.getElementById('continueBtn').addEventListener('click', async () => {
   const token = localStorage.getItem('token');
   if (token) {
-    await continueGame();
+    // 拉取存档列表
+    try {
+      const response = await fetch('/api/game/has-save', {
+        method: 'GET',
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const data = await response.json();
+      if (data.hasSave) {
+        renderSaveList(data.saves);
+        continueModal.classList.add('active');
+      } else {
+        alert('暂无存档');
+      }
+    } catch (e) {
+      console.error('查询存档失败:', e);
+    }
   } else {
     loginModal.classList.add('active');
   }
