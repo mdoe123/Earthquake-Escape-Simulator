@@ -7,7 +7,7 @@
 1. **自动检查引擎**（`achievement.js`）—— 在每次玩家做出选择后，基于游戏状态自动判定 11 个成就条件（覆盖 7 个分类）。
 2. **剧情手动授予**（`event.js`）—— 由事件选项的 `obtain_achievement` effect 直接授予，用于剧情驱动的成就（如救人、发朋友圈等）。
 
-游戏初始化时通过 `AchievementEngine.loadAchievements()` 加载 `achievement.json` 中的 41 个成就定义。每次玩家选择后，`game.js` 调用 `AchievementEngine.checkAchievements(gameState)` 执行自动检查，新获得的成就立即显示在游戏日志中。
+游戏初始化时通过 `AchievementEngine.loadAchievements()` 加载 `achievement.json` 中的 41 个成就定义。每次玩家选择后，`modules/eventEngine.js` 调用 `AchievementEngine.checkAchievements(gameState)` 执行自动检查，新获得的成就立即显示在游戏日志中。
 
 ---
 
@@ -163,7 +163,7 @@ if (effects.obtain_achievement) {
 
 ---
 
-## 与 game.js 的集成方式
+## 与 gameMain.js 和 eventEngine.js 的集成方式
 
 ### 1. 初始化加载
 

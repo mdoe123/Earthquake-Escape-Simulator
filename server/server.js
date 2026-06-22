@@ -914,8 +914,10 @@ function handleAPI(url, data, res, req) {
       state.playerBuildingStructure = 0;
       state.buildingHeight = 0;
     }
-    // 玩家身高（用于坠落/挤压伤害计算）
-    state.playerHeight = 1.5 + Math.random() * 0.4; // 1.5~1.9m
+    // 玩家所在楼层（1~buildingHeight 随机整数，室外为0）
+    state.playerHeight = state.buildingHeight > 0
+      ? Math.floor(Math.random() * state.buildingHeight) + 1
+      : 0;
 
     // 汇总输出
     const faultCN = { Normal:'正断层', reverse:'逆断层', Strikeslip:'走滑断层' }[state.fault] || state.fault;

@@ -31,14 +31,19 @@ function calcRrup({ Magnitude, Distance, Depth = 10, Fault, Doppler }) {
     const azimuthDeg = (Doppler - 1) * 90;  // -90° ~ +90°
     const azimuthRad = azimuthDeg * Math.PI / 180;
 
-    // 断层距 ≈ sqrt(震中距² + 震源深度² + (破裂长度/2)² - 震中距 * 破裂长度 * cos(方位角))
-    // 这是简化的点源几何模型
-    const cosAzi = Math.cos(azimuthRad);
-    const rrup2 =
-        Distance * Distance
-        + Depth * Depth
-        + halfRL * halfRL
-        - 2 * Distance * halfRL * cosAzi;
+    // 场地相对断层走向的投影距离
+    const projDist = Distance * Math.cos(azimuthRad);  // 沿断层走向
+    const perpDist = Distance * Math.sin(azimuthRad);  // 垂直断层走向
+
+    // Rrup = 场地到断层面的最短距离
+    // 场地在断层投影范围内 → rrup ≈ sqrt(Depth² + perpDist²)
+    // 场地在断层端点之外 → rrup = sqrt((projDist - halfRL)² + Depth² + perpDist²)
+    let rrup2;
+    if (projDist <= halfRL) {
+        rrup2 = Depth * Depth + perpDist * perpDist;
+    } else {
+        rrup2 = (projDist - halfRL) ** 2 + Depth * Depth + perpDist * perpDist;
+    }
 
     return Math.max(0.1, Math.sqrt(rrup2));
 }

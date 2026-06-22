@@ -209,9 +209,11 @@ function takeDecision(decisionId) {
   updateCountdownUI();
   renderDecisionButtons();
 
-  // 同步状态
-  if (typeof updateUI === 'function') updateUI();
-  if (typeof saveGameState === 'function') saveGameState();
+  // 同步状态到服务器
+  if (window.gameMain) {
+    window.gameMain.gameUI.updateStatusBar(window.gameState);
+    window.gameMain.gameAPI.saveGameState(window.gameState);
+  }
 
   // 倒计时结束
   if (eewPhase.countdown <= 0) {

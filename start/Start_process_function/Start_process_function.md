@@ -2,15 +2,15 @@
 
 ## 目录说明
 
-`Start_process_function/` 包含 6 个独立的科学模块，按流程顺序生成游戏中的所有随机变量。
+`Start_process_function/` 包含 7 个独立的科学模块，按流程顺序生成游戏中的所有随机变量。
 
 ## 文件与流程
 
 ### 管道执行顺序
 
 ```
-1.js → 2.js → 5.js → 4.js → 3.js → 6.js
-└─震级   └─深度   └─断层/  └─Vs30  └─震中距  └─持时+烈度
+1.js → 2.js → 5.js → 4.js → 3.js → 6.js → Rrup.js
+└─震级   └─深度   └─断层/  └─Vs30  └─震中距  └─持时+烈度  └─断层距
                    地貌/天气
                    /多普勒
 ```
@@ -113,9 +113,9 @@ Doppler ────→ Rrup.js
 
 ### Rrup.js - 断层距计算（6.js 依赖）
 
-- **公式**: Wells & Coppersmith (1994) 破裂长度 + 简化的点源到断层几何
+- **公式**: Wells & Coppersmith (1994) 破裂长度 + 场地到断层面最短距离几何模型
 - **函数**: `calcRrup({ Magnitude, Distance, Depth, Fault, Doppler })`
-- **输出**: Rrup 断层最近距离 (km)
+- **输出**: Rrup 断层最近距离 (km)，永远 ≤ √(Distance² + Depth²)
 
 ---
 
@@ -132,8 +132,9 @@ Doppler ────→ Rrup.js
   └─ /api/game/start
      ├─ 1.js → Magnitude
      ├─ 2.js → Depth
-     ├─ 5.js → Fault/Landform/Weather/Doppler/Ifbigs
+     ├─ generateFaultData() (内联于 server.js，5.js 磁盘文件为空) → Fault/Landform/Weather/Doppler/Ifbigs
      ├─ 4.js → Vs30
      ├─ 3.js → Distance
-     └─ 6.js → Duration + Intensity
+     ├─ 6.js → Duration + Intensity
+     └─ Rrup.js → Rrup
 ```

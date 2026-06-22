@@ -29,7 +29,7 @@ eqgame/
 │   ├── server.js        # 主服务器：API、存档、AI 生成
 │   └── db.js            # SQLite 用户数据库
 ├── start/               # 科学管道与开局数据
-│   ├── Start_process_function/  # 6 步地震学计算模块
+│   ├── Start_process_function/  # 7 步地震学计算模块
 │   ├── landform.json    # 地貌数据（6 种）
 │   ├── career.json      # 职业数据（6 种）
 │   ├── hobby.json       # 爱好数据（4 种）
@@ -40,7 +40,6 @@ eqgame/
 │   ├── event.json       # 事件库（含开局事件）
 │   ├── event.js         # 事件引擎（过滤/选择/效果/疾病/建筑判定）
 │   ├── eew.js           # 地震预警引擎（P/S 波倒计时）
-│   ├── eew.json         # 15 条预警决策
 │   ├── ai_generated.json # AI 生成事件缓存
 │   └── disease/         # 疾病系统（6 种疾病 + tick 结算）
 ├── achievement/         # 成就系统
@@ -60,8 +59,8 @@ eqgame/
 
 ## 核心功能
 
-### 科学管道（6 步）
-1. 震级生成 → 2. 震源深度 → 3. 震中距 → 4. Vs30 → 5. 断层/地貌/天气 → 6. 持时/烈度
+### 科学管道（7 步）
+1. 震级生成 → 2. 震源深度 → 3. 震中距 → 4. Vs30 → 5. 断层/地貌/天气 → 6. 持时/烈度 → 7. 断层距
 
 ### 地震预警（EEW）
 - P 波 5.5km/s、S 波 3.5km/s 倒计时

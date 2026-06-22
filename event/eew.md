@@ -9,7 +9,7 @@
 1. **P波**（纵波，5.5 km/s）：先到达，有震感但非破坏性
 2. **S波**（横波，3.5 km/s）：后到达，破坏性震动
 3. **预警窗口** = S波到达时间 - 预警接收时间
-4. **预警盲区**：震中距 < 16.5km 时，P波在预警发出前已到达，无法预警
+4. **预警盲区**：当 `pWaveTime <= warningDelay` 时无法预警，实际盲区范围随 `warningDelay`（3~5 秒随机）浮动，约 16.5~27.5 km
 
 ## 文件结构
 
@@ -18,7 +18,7 @@
 | `start/eew.json` | 预警决策数据 |
 | `event/eew.js` | 预警引擎（客户端） |
 | `server/server.js` | 服务端计算 P/S 波时间 |
-| `game.js` | EEW 阶段入口 |
+| `modules/gameMain.js` | EEW 阶段入口（`_startNewGame` 方法） |
 | `game.html` | EEW 遮罩 UI |
 | `style.css` | EEW 样式 |
 
@@ -27,9 +27,9 @@
 ```
 游戏开始
   │
-  ├─ 震中距 < 16.5km → 预警盲区 → 直接进入事件系统
+  ├─ pWaveTime <= warningDelay → 预警盲区 → 直接进入事件系统
   │
-  └─ 震中距 ≥ 16.5km → 预警可用
+  └─ pWaveTime > warningDelay → 预警可用
         │
         ├─ 背景颜色按烈度闪烁（绿→黄→橙→红→紫，每 0.5s 切换）
         ├─ 倒计时 = S波时间 - 预警延迟（3~5s 随机）
