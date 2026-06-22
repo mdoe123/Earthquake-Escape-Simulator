@@ -1013,3 +1013,25 @@ h1 {
   color: #999;
   padding: 2px 0;
 }
+
+/* 全局加载进度条 */
+.top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: #fff;
+  z-index: 9999;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.top-progress.active {
+  width: 100%;
+  opacity: 1;
+  animation: progress-pulse 1.2s ease-in-out infinite;
+}
+@keyframes progress-pulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}

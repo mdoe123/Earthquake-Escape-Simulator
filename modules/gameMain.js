@@ -7,6 +7,8 @@ class GameMain {
     this.gameState = new GameState();
     this.gameAPI = new GameAPI();
     this.gameUI = new GameUI();
+    // 挂载到全局，供 gameAPI._request 触发 loading 指示器
+    window.gameUI = this.gameUI;
     this.logManager = new LogManager();
     this.modalManager = new ModalManager(this.gameState, this.gameUI, this.gameAPI);
     this.eventEngine = new GameEventEngine(

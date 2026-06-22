@@ -501,6 +501,14 @@ class GameUI {
     this.elements.actionButtons.innerHTML = `<div class="ai-loading"><span class="ai-spinner"></span> ${message}</div>`;
   }
 
+  // 全局加载指示器（顶部进度条）
+  showLoading() {
+    document.getElementById('topProgress')?.classList.add('active');
+  }
+  hideLoading() {
+    document.getElementById('topProgress')?.classList.remove('active');
+  }
+
   // 显示游戏结束按钮
   showGameOverButton(callback) {
     this.elements.actionButtons.innerHTML = '<button class="btn" id="actionGameOver">返 回 主 菜 单</button>';

@@ -7,7 +7,7 @@ class GameAPI {
     this.getToken = () => localStorage.getItem('token');
   }
 
-  // 通用请求方法
+  // 通用请求方法（含超时、401处理、loading指示器）
   async _request(endpoint, options = {}) {
     const token = this.getToken();
     const defaultOptions = {
@@ -17,16 +17,41 @@ class GameAPI {
       }
     };
 
+    // 触发全局 loading 指示器
+    window.gameUI?.showLoading();
+
+    // 8秒超时控制
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     try {
       const response = await fetch(`${this.baseURL}${endpoint}`, {
         ...defaultOptions,
         ...options,
-        headers: { ...defaultOptions.headers, ...options.headers }
+        headers: { ...defaultOptions.headers, ...options.headers },
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
+
+      // 401 未登录：清除 token 并跳转首页
+      if (response.status === 401) {
+        localStorage.removeItem('token');
+        localStorage.removeItem('username');
+        window.location.href = 'index.html';
+        throw new Error('未登录或登录已过期');
+      }
+
       return await response.json();
     } catch (error) {
+      clearTimeout(timeoutId);
+      if (error.name === 'AbortError') {
+        console.error(`[API] 请求超时 ${endpoint}`);
+        throw new Error('请求超时，请检查网络连接');
+      }
       console.error(`[API] 请求失败 ${endpoint}:`, error);
       throw error;
+    } finally {
+      window.gameUI?.hideLoading();
     }
   }
 
