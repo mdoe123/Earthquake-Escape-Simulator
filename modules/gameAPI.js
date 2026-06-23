@@ -121,6 +121,20 @@ class GameAPI {
     }
   }
 
+  // 结档（标记 isCompleted 并保存结束报告）
+  async completeGame(state) {
+    try {
+      await this._request('/complete', {
+        method: 'POST',
+        body: JSON.stringify({ state })
+      });
+      return true;
+    } catch (error) {
+      console.error('[游戏] 结档失败:', error);
+      return false;
+    }
+  }
+
   // AI生成事件
   async generateAIEvent(state) {
     try {

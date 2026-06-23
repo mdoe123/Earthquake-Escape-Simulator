@@ -33,9 +33,8 @@ class GameEventEngine {
       this.logManager.logSystem('四周安静了下来。你环顾四周，确认自己已经安全了……');
       this.gameUI.elements.actionButtons.innerHTML = '';
       this.gameState.updateState({ isCompleted: true });
-      this.gameAPI.persistSave(this.gameState.state).then(() => {
-        this.gameUI.showEndingPage(true, this.gameState.state, this.gameState.allEvents);
-      });
+      this.gameUI.showEndingPage(true, this.gameState.state, this.gameState.allEvents);
+      this.gameAPI.completeGame(this.gameState.state);
       return;
     }
 
@@ -128,11 +127,10 @@ class GameEventEngine {
     // 设置游戏结束
     this.gameState.setGameOver();
     
-    // 持久化存档
-    await this.gameAPI.persistSave(this.gameState.state);
-    
     // 显示结束页面
     this.gameUI.showEndingPage(false, this.gameState.state, this.gameState.allEvents);
+    // 结档保存（showEndingPage 已生成 endingReport）
+    this.gameAPI.completeGame(this.gameState.state);
   }
 
   async _handleEventTransition(choice) {

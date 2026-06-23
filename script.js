@@ -106,6 +106,7 @@ document.getElementById('submitBtn').addEventListener('click', handleSubmit);
 // ==================== 存档检测与继续游戏 ====================
 
 const MODE_CN = { 'Random': '随机模拟', 'History': '历史模拟', 'Custom': '自定义模拟' };
+let _currentSaveFilter = 'all'; // 'all' | 'active'，记录当前存档列表的过滤模式
 
 /**
  * 检查是否有存档，有则弹出存档列表
@@ -122,8 +123,13 @@ async function checkAndHandleSave() {
     const data = await response.json();
 
     if (data.hasSave) {
-      renderSaveList(data.saves);
-      continueModal.classList.add('active');
+      // 只对进行中的存档弹窗提示，已结束的存档不打扰
+      const activeSaves = data.saves.filter(s => !s.isCompleted);
+      if (activeSaves.length > 0) {
+        _currentSaveFilter = 'active';
+        renderSaveList(activeSaves);
+        continueModal.classList.add('active');
+      }
     }
   } catch (e) {
     console.error('检查存档失败:', e);
@@ -144,6 +150,31 @@ function renderSaveList(saves) {
     const statusText = save.isCompleted ? '已结束' : '进行中';
     const created = new Date(save.createdAt).toLocaleString('zh-CN');
     const updated = new Date(save.updatedAt).toLocaleString('zh-CN');
+
+    // 已结束存档显示结束报告摘要，不显示"继续"按钮
+    let actionsHtml;
+    if (save.isCompleted) {
+      const er = save.endingReport || {};
+      const scoreStr = er.score != null ? `${er.score} ${er.scoreLabel || ''}` : '-';
+      const aliveStr = er.alive === true ? '存活' : (er.alive === false ? '阵亡' : '');
+      actionsHtml = `
+        <div class="save-ending-info">
+          <span class="save-score">${scoreStr}</span>
+          <span class="save-alive">${aliveStr}</span>
+        </div>
+        <div class="save-item-actions">
+          <button class="btn btn-outline btn-delete" data-save-id="${save.saveId}">删除</button>
+        </div>
+      `;
+    } else {
+      actionsHtml = `
+        <div class="save-item-actions">
+          <button class="btn btn-load" data-save-id="${save.saveId}">继续</button>
+          <button class="btn btn-outline btn-delete" data-save-id="${save.saveId}">删除</button>
+        </div>
+      `;
+    }
+
     item.innerHTML = `
       <div class="save-item-info">
         <span class="save-mode">${modeText}</span>
@@ -151,10 +182,7 @@ function renderSaveList(saves) {
         <span class="save-status">${statusText}</span>
       </div>
       <div class="save-item-time">创建: ${created} | 更新: ${updated}</div>
-      <div class="save-item-actions">
-        <button class="btn btn-load" data-save-id="${save.saveId}">继续</button>
-        <button class="btn btn-outline btn-delete" data-save-id="${save.saveId}">删除</button>
-      </div>
+      ${actionsHtml}
     `;
     list.appendChild(item);
   });
@@ -208,14 +236,21 @@ async function deleteSave(saveId) {
       },
       body: JSON.stringify({ saveId })
     });
-    // 刷新存档列表
+    // 刷新存档列表（保持当前过滤模式）
     const response = await fetch('/api/game/has-save', {
       method: 'GET',
       headers: { 'Authorization': 'Bearer ' + token }
     });
     const data = await response.json();
     if (data.hasSave) {
-      renderSaveList(data.saves);
+      const saves = _currentSaveFilter === 'active'
+        ? data.saves.filter(s => !s.isCompleted)
+        : data.saves;
+      if (saves.length > 0) {
+        renderSaveList(saves);
+      } else {
+        continueModal.classList.remove('active');
+      }
     } else {
       continueModal.classList.remove('active');
     }
@@ -276,15 +311,10 @@ async function handleModeSelect(mode) {
 }
 
 // 新游戏按钮
-document.getElementById('newGameBtn').addEventListener('click', async () => {
+document.getElementById('newGameBtn').addEventListener('click', () => {
   const token = localStorage.getItem('token');
   if (token) {
-    // 先检查是否有存档
-    await checkAndHandleSave();
-    // 如果没有存档弹窗，直接打开模式选择
-    if (!continueModal.classList.contains('active')) {
-      openModeModal();
-    }
+    openModeModal();
   } else {
     loginModal.classList.add('active');
   }
@@ -302,6 +332,7 @@ document.getElementById('continueBtn').addEventListener('click', async () => {
       });
       const data = await response.json();
       if (data.hasSave) {
+        _currentSaveFilter = 'all';
         renderSaveList(data.saves);
         continueModal.classList.add('active');
       } else {

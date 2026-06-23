@@ -237,7 +237,8 @@ function writeLocalSave(username, state, callback) {
     'playerLocation', 'playerBuildingStructure', 'buildingCollapsed',
     'startTime', 'nowTime', 'elapsedMinutes', 'round', 'isCompleted', 'eventHistory',
     'pWaveTime', 'sWaveTime', 'warningDelay',
-    'eewReceived', 'lastChoiceIndex', 'lastChoiceText', 'eewDecisions', 'saveId'
+    'eewReceived', 'lastChoiceIndex', 'lastChoiceText', 'eewDecisions', 'saveId',
+    'endingReport'
   ];
   const playerdataKeys = ['stats', 'diseases', 'limbs'];
 
@@ -281,7 +282,14 @@ function writeLocalSave(username, state, callback) {
           updatedAt: new Date().toISOString(),
           round: state.round || 1,
           gameMode: state.gameMode || '',
-          isCompleted: !!state.isCompleted
+          isCompleted: !!state.isCompleted,
+          endingReport: state.endingReport ? {
+            alive: state.endingReport.alive,
+            score: state.endingReport.score,
+            scoreLabel: state.endingReport.scoreLabel,
+            survivalTime: state.endingReport.survivalTime,
+            round: state.endingReport.round
+          } : null
         };
         fs.writeFile(metaPath, JSON.stringify(meta, null, 2), 'utf8', (err) => {
           if (err) console.error(`[存档] meta 写入失败:`, err.message);
@@ -1080,11 +1088,12 @@ function handleAPI(url, data, res, req) {
       sendJson(res, 200, { success: true, saveId });
     });
 
-  // ==================== 结档（标记 isCompleted） ====================
+  // ==================== 结档（标记 isCompleted + 保存结束报告） ====================
   } else if (url === '/api/game/complete') {
     const username = getUsernameFromToken(req);
     if (!username) return sendJson(res, 401, { error: '未登录' });
-    const state = getPlayerState(username) || createDefaultPlayerState();
+    // 接收前端传来的最终 state（含 endingReport）
+    const state = data.state || getPlayerState(username) || createDefaultPlayerState();
     state.isCompleted = true;
     setPlayerState(username, state);
     writeLocalSave(username, state, (err, saveId) => {

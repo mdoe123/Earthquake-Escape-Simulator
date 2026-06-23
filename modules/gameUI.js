@@ -215,10 +215,10 @@ class GameUI {
     
     // 事件回顾
     const history = gameState.eventHistory || [];
+    const eventMap = {};
+    for (const e of allEvents) eventMap[e.id] = e;
     let timelineHtml = '';
     if (history.length > 0) {
-      const eventMap = {};
-      for (const e of allEvents) eventMap[e.id] = e;
       for (let i = 0; i < history.length; i++) {
         const ev = eventMap[history[i]];
         if (ev) {
@@ -228,6 +228,29 @@ class GameUI {
     }
     this.elements.endingTimeline.innerHTML = timelineHtml || '<div class="ending-empty">暂无记录</div>';
     
+    // 生成结束报告并存入 state（供持久化保存）
+    gameState.endingReport = {
+      alive,
+      score,
+      scoreLabel: this.getScoreLabel(score),
+      title: alive ? '生存报告' : '游戏结束',
+      narrative: this.generateNarrative(gameState, alive),
+      magnitude: gameState.magnitude,
+      intensity: gameState.earthquakeIntensity,
+      depth: gameState.depth,
+      distance: gameState.distance,
+      duration: gameState.earthquakeDuration,
+      round: gameState.round,
+      survivalTime: gameState.nowTime,
+      playtime: Date.now() - this.playStartTime,
+      finalStats: { ...s },
+      achievements: s.achievements || [],
+      eventTimeline: history.map(id => {
+        const ev = eventMap[id];
+        return ev ? { id: ev.id, title: ev.title } : null;
+      }).filter(Boolean)
+    };
+
     // 显示
     this.elements.endingOverlay.classList.add('active');
     this.elements.endingOverlay.scrollTop = 0;

@@ -60,7 +60,7 @@ class ModalManager {
     // 结束页面按钮事件
     if (this.endingRestartBtn) {
       this.endingRestartBtn.addEventListener('click', async () => {
-        await this.gameAPI.persistSave(this.gameState.state);
+        await this.gameAPI.completeGame(this.gameState.state);
         // 清除存档标记，重新开始
         this.gameState.setState(null);
         window.location.reload();
@@ -68,7 +68,7 @@ class ModalManager {
     }
     if (this.endingMenuBtn) {
       this.endingMenuBtn.addEventListener('click', async () => {
-        await this.gameAPI.persistSave(this.gameState.state);
+        await this.gameAPI.completeGame(this.gameState.state);
         window.location.href = 'index.html';
       });
     }
