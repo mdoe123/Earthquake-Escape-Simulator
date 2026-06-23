@@ -858,12 +858,12 @@ function handleAPI(url, data, res, req) {
     const username = getUsernameFromToken(req);
     if (!username) return sendJson(res, 401, { error: '未登录' });
 
-    const { gameMode } = data;
+    const { gameMode, custom } = data;
     if (!gameMode || !['Random', 'Custom', 'History'].includes(gameMode)) {
       return sendJson(res, 400, { error: '无效的游戏模式' });
     }
 
-    console.log(`[游戏开始] 用户: ${username}, 模式: ${gameMode}`);
+    console.log(`[游戏开始] 用户: ${username}, 模式: ${gameMode}${custom ? ' (自定义)' : ''}`);
 
     const state = createDefaultPlayerState();
     state.gameMode = gameMode;
@@ -894,28 +894,38 @@ function handleAPI(url, data, res, req) {
       }
     }
 
-    // 1.js - 震级（历史模式用真实震级）
-    state.magnitude = (historyEQ && historyEQ.magnitude) ? historyEQ.magnitude : generateMagnitude();
+    // 1.js - 震级（历史模式用真实震级，自定义模式用用户指定值）
+    state.magnitude = (historyEQ && historyEQ.magnitude)
+      ? historyEQ.magnitude
+      : (custom && custom.magnitude != null ? custom.magnitude : generateMagnitude());
 
-    // 2.js - 震源深度（历史模式用真实深度）
-    state.depth = (historyEQ && historyEQ.depth) ? historyEQ.depth : sampleDepth(1)[0];
+    // 2.js - 震源深度
+    state.depth = (historyEQ && historyEQ.depth)
+      ? historyEQ.depth
+      : (custom && custom.depth != null ? custom.depth : sampleDepth(1)[0]);
 
     // 5.js - 断层/地貌/天气/多普勒/超剪切/职业/爱好
     const faultData = generateFaultData();
-    // 历史模式用真实断层类型，其余（地貌/天气/多普勒/超剪切/职业/爱好）仍随机
-    state.fault            = (historyEQ && historyEQ.fault) ? historyEQ.fault : faultData.Fault;
-    state.landform         = faultData.Landform;
-    state.weather          = faultData.Weather;
-    state.doppler          = faultData.Doppler;
-    state.ifbigs           = faultData.Ifbigs;
-    state.playerOccupation = [faultData.Career];
-    state.playerHobby      = faultData.Hobbies;
+    // 历史模式用真实断层类型
+    state.fault = (historyEQ && historyEQ.fault)
+      ? historyEQ.fault
+      : (custom && custom.fault ? custom.fault : faultData.Fault);
+    // 地貌/天气/多普勒/超剪切：自定义可覆盖
+    state.landform  = custom && custom.landform  ? custom.landform  : faultData.Landform;
+    state.weather   = custom && custom.weather   ? custom.weather   : faultData.Weather;
+    state.doppler   = custom && custom.doppler != null ? custom.doppler : faultData.Doppler;
+    state.ifbigs    = custom && custom.ifbigs != null
+      ? (custom.ifbigs === 1 || custom.ifbigs === true)
+      : faultData.Ifbigs;
+    // 职业/爱好：自定义可覆盖（爱好单选，不同于随机模式可多选）
+    state.playerOccupation = custom && custom.career != null ? [custom.career] : [faultData.Career];
+    state.playerHobby      = custom && custom.hobby  != null ? [custom.hobby]  : faultData.Hobbies;
 
     // 4.js - Vs30
-    state.vs30 = randVs30(1)[0];
+    state.vs30 = custom && custom.vs30 != null ? custom.vs30 : randVs30(1)[0];
 
-    // 3.js - 震中距 (依赖震级+深度，历史模式仍随机模拟玩家所处位置)
-    state.distance = sampleDis(state.magnitude, state.depth);
+    // 3.js - 震中距 (依赖震级+深度)
+    state.distance = custom && custom.distance != null ? custom.distance : sampleDis(state.magnitude, state.depth);
 
     // 6.js - 持时+烈度 (依赖全部参数)
     state.earthquakeDuration = Number(sampleEarthquakeDuration({
@@ -942,25 +952,45 @@ function handleAPI(url, data, res, req) {
     const eewAvailable = state.pWaveTime > state.warningDelay;
 
     // ============== 玩家位置与建筑结构 ==============
-    // 随机选择场所
-    const venue = VENUES_LIST[Math.floor(Math.random() * VENUES_LIST.length)];
-    state.playerLocation = venue.id;
-    // 根据场所类型分配建筑结构（室外场所无结构）
-    if (venue.building_structures && venue.building_structures.length > 0) {
-      state.playerBuildingStructure = venue.building_structures[
-        Math.floor(Math.random() * venue.building_structures.length)
-      ];
-      // 楼层：在场所楼层范围内随机
-      const [minF, maxF] = venue.floor_range;
-      state.buildingHeight = Math.floor(Math.random() * (maxF - minF + 1)) + minF;
+    // 自定义模式指定了场所时直接使用，否则随机
+    let venue;
+    if (custom && custom.location != null) {
+      venue = VENUES_LIST.find(v => v.id === custom.location);
+      if (!venue) venue = VENUES_LIST[0];  // 容错
     } else {
+      venue = VENUES_LIST[Math.floor(Math.random() * VENUES_LIST.length)];
+    }
+    state.playerLocation = venue.id;
+
+    if (venue.building_structures && venue.building_structures.length > 0) {
+      // 建筑结构：自定义可覆盖
+      if (custom && custom.structure != null) {
+        state.playerBuildingStructure = custom.structure;
+      } else {
+        state.playerBuildingStructure = venue.building_structures[
+          Math.floor(Math.random() * venue.building_structures.length)
+        ];
+      }
+      // 建筑高度：自定义可覆盖
+      if (custom && custom.buildingHeight != null) {
+        state.buildingHeight = custom.buildingHeight;
+      } else {
+        const [minF, maxF] = venue.floor_range;
+        state.buildingHeight = Math.floor(Math.random() * (maxF - minF + 1)) + minF;
+      }
+    } else {
+      // 室外场所：忽略自定义建筑参数（保持一致性）
       state.playerBuildingStructure = 0;
       state.buildingHeight = 0;
     }
-    // 玩家所在楼层（1~buildingHeight 随机整数，室外为0）
-    state.playerHeight = state.buildingHeight > 0
-      ? Math.floor(Math.random() * state.buildingHeight) + 1
-      : 0;
+    // 玩家所在楼层：自定义可覆盖，但不超过建筑高度
+    if (custom && custom.playerHeight != null) {
+      state.playerHeight = Math.min(custom.playerHeight, state.buildingHeight);
+    } else {
+      state.playerHeight = state.buildingHeight > 0
+        ? Math.floor(Math.random() * state.buildingHeight) + 1
+        : 0;
+    }
 
     // 汇总输出
     const faultCN = { Normal:'正断层', reverse:'逆断层', Strikeslip:'走滑断层' }[state.fault] || state.fault;

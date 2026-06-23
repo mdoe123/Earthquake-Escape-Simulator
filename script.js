@@ -4,6 +4,7 @@ let isAutoLoggingIn = false;
 const loginModal = document.getElementById('loginModal');
 const continueModal = document.getElementById('continueModal');
 const modeModal = document.getElementById('modeModal');
+const customModal = document.getElementById('customModal');
 const title = document.getElementById('modalTitle');
 const usernameInput = document.getElementById('username');
 const passwordInput = document.getElementById('password');
@@ -243,6 +244,13 @@ function closeModeModal() {
 }
 
 async function handleModeSelect(mode) {
+  // 自定义模式：先弹出设置弹窗
+  if (mode === 'custom') {
+    closeModeModal();
+    customModal.classList.add('active');
+    return;
+  }
+
   const token = localStorage.getItem('token');
   const modeMap = {
     'random': 'Random',
@@ -327,4 +335,127 @@ document.querySelectorAll('.mode-btn').forEach(btn => {
 // 返回按钮
 document.getElementById('backToMenu').addEventListener('click', () => {
   closeModeModal();
+});
+
+// ==================== 自定义模拟模块 ====================
+
+// 滑块值实时显示
+const customRanges = [
+  { input: 'magInput',     val: 'magVal',     suffix: '' },
+  { input: 'depthInput',   val: 'depthVal',   suffix: ' km' },
+  { input: 'distInput',   val: 'distVal',    suffix: ' km' },
+  { input: 'vs30Input',   val: 'vs30Val',    suffix: ' m/s' },
+  { input: 'dopplerInput', val: 'dopplerVal', suffix: '', fixed: 2 },
+  { input: 'bldInput',    val: 'bldVal',     suffix: ' 层' },
+  { input: 'floorInput',  val: 'floorVal',   suffix: ' 层' }
+];
+
+customRanges.forEach(r => {
+  const input = document.getElementById(r.input);
+  const valEl = document.getElementById(r.val);
+  if (!input || !valEl) return;
+  input.addEventListener('input', () => {
+    let v = parseFloat(input.value);
+    if (r.fixed !== undefined) v = v.toFixed(r.fixed);
+    valEl.textContent = v + r.suffix;
+  });
+});
+
+// 建筑高度联动楼层上限
+const bldInput = document.getElementById('bldInput');
+const floorInput = document.getElementById('floorInput');
+bldInput.addEventListener('input', () => {
+  const bldH = parseInt(bldInput.value);
+  floorInput.max = bldH;
+  if (parseInt(floorInput.value) > bldH) {
+    floorInput.value = bldH;
+    document.getElementById('floorVal').textContent = bldH + ' 层';
+  }
+});
+
+// 取消按钮 - 返回模式选择
+document.getElementById('cancelCustomBtn').addEventListener('click', () => {
+  customModal.classList.remove('active');
+  openModeModal();
+});
+
+// 开始自定义游戏
+document.getElementById('startCustomBtn').addEventListener('click', async () => {
+  const token = localStorage.getItem('token');
+  if (!token) {
+    customModal.classList.remove('active');
+    loginModal.classList.add('active');
+    return;
+  }
+
+  // 收集参数（"random" 值不传，让服务端随机生成）
+  const custom = {};
+  const mag = parseFloat(document.getElementById('magInput').value);
+  const depth = parseFloat(document.getElementById('depthInput').value);
+  const dist = parseFloat(document.getElementById('distInput').value);
+  const vs30 = parseFloat(document.getElementById('vs30Input').value);
+  const doppler = parseFloat(document.getElementById('dopplerInput').value);
+  const bldH = parseInt(document.getElementById('bldInput').value);
+  const floor = parseInt(document.getElementById('floorInput').value);
+
+  custom.magnitude = mag;
+  custom.depth = depth;
+  custom.distance = dist;
+  custom.vs30 = vs30;
+  custom.doppler = doppler;
+  custom.buildingHeight = bldH;
+  custom.playerHeight = floor;
+
+  // select 字段：非 random 才传
+  const selects = {
+    fault: 'faultSelect',
+    ifbigs: 'ifbigsSelect',
+    landform: 'landformSelect',
+    weather: 'weatherSelect',
+    career: 'careerSelect',
+    hobby: 'hobbySelect',
+    structure: 'structSelect',
+    location: 'locSelect'
+  };
+  for (const [key, id] of Object.entries(selects)) {
+    const v = document.getElementById(id).value;
+    if (v !== 'random') {
+      // 数值类字段转 Number
+      if (['ifbigs', 'career', 'hobby', 'structure', 'location'].includes(key)) {
+        custom[key] = Number(v);
+      } else {
+        custom[key] = v;
+      }
+    }
+  }
+
+  // 禁用按钮防重复提交
+  const startBtn = document.getElementById('startCustomBtn');
+  startBtn.textContent = '创建中...';
+  startBtn.disabled = true;
+
+  try {
+    const response = await fetch('/api/game/start', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ gameMode: 'Custom', custom })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      alert(data.error || '创建游戏失败');
+      startBtn.textContent = '开始游戏';
+      startBtn.disabled = false;
+      return;
+    }
+    localStorage.setItem('gameMode', 'custom');
+    window.location.href = 'game.html';
+  } catch (e) {
+    console.error('创建自定义游戏失败:', e);
+    alert('网络错误，请重试');
+    startBtn.textContent = '开始游戏';
+    startBtn.disabled = false;
+  }
 });

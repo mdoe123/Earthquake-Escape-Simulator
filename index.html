@@ -57,6 +57,151 @@
     </div>
   </div>
 
+  <!-- 自定义模拟设置弹窗 -->
+  <div class="modal" id="customModal">
+    <div class="modal-content custom-content">
+      <h2>自定义模拟</h2>
+      <div class="custom-scroll">
+        <!-- 地震参数 -->
+        <div class="custom-section">
+          <h3>地震参数</h3>
+          <div class="custom-field">
+            <label>震级 <span class="field-val" id="magVal">7.0</span></label>
+            <input type="range" id="magInput" min="3" max="9" step="0.1" value="7.0">
+          </div>
+          <div class="custom-field">
+            <label>震源深度 <span class="field-val" id="depthVal">15 km</span></label>
+            <input type="range" id="depthInput" min="1" max="70" step="1" value="15">
+          </div>
+          <div class="custom-field">
+            <label>震中距 <span class="field-val" id="distVal">50 km</span></label>
+            <input type="range" id="distInput" min="1" max="500" step="1" value="50">
+          </div>
+          <div class="custom-field">
+            <label>断层类型</label>
+            <select id="faultSelect">
+              <option value="random">随机</option>
+              <option value="Normal">正断层</option>
+              <option value="reverse">逆断层</option>
+              <option value="Strikeslip">走滑断层</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>超剪切破裂</label>
+            <select id="ifbigsSelect">
+              <option value="random">随机</option>
+              <option value="0">否</option>
+              <option value="1">是</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 场地参数 -->
+        <div class="custom-section">
+          <h3>场地参数</h3>
+          <div class="custom-field">
+            <label>Vs30 <span class="field-val" id="vs30Val">350 m/s</span></label>
+            <input type="range" id="vs30Input" min="150" max="1500" step="10" value="350">
+          </div>
+          <div class="custom-field">
+            <label>地貌</label>
+            <select id="landformSelect">
+              <option value="random">随机</option>
+              <option value="Basin">盆地</option>
+              <option value="Plain">平原</option>
+              <option value="Karst">喀斯特</option>
+              <option value="LoessPlateau">黄土高原</option>
+              <option value="Coast">海岸</option>
+              <option value="alluvialfan">冲积扇</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>天气</label>
+            <select id="weatherSelect">
+              <option value="random">随机</option>
+              <option value="None">无</option>
+              <option value="HeavyRain">暴雨</option>
+              <option value="Blizzard">暴风雪</option>
+              <option value="ColdWave">寒潮</option>
+              <option value="Typhoon">台风</option>
+              <option value="HighTemperature">高温</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>多普勒效应 <span class="field-val" id="dopplerVal">1.00</span></label>
+            <input type="range" id="dopplerInput" min="0" max="2" step="0.1" value="1.0">
+          </div>
+        </div>
+
+        <!-- 玩家参数 -->
+        <div class="custom-section">
+          <h3>玩家参数</h3>
+          <div class="custom-field">
+            <label>职业</label>
+            <select id="careerSelect">
+              <option value="random">随机</option>
+              <option value="1">学生</option>
+              <option value="2">工人</option>
+              <option value="3">农民</option>
+              <option value="4">医生</option>
+              <option value="5">警察</option>
+              <option value="6">消防员</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>爱好</label>
+            <select id="hobbySelect">
+              <option value="random">随机</option>
+              <option value="1">火车迷</option>
+              <option value="2">业余无线电爱好者</option>
+              <option value="3">救援队员</option>
+              <option value="4">防震救灾爱好者</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>建筑高度 <span class="field-val" id="bldVal">6 层</span></label>
+            <input type="range" id="bldInput" min="1" max="50" step="1" value="6">
+          </div>
+          <div class="custom-field">
+            <label>所在楼层 <span class="field-val" id="floorVal">3 层</span></label>
+            <input type="range" id="floorInput" min="0" max="6" step="1" value="3">
+          </div>
+          <div class="custom-field">
+            <label>建筑结构</label>
+            <select id="structSelect">
+              <option value="random">随机</option>
+              <option value="1">钢结构</option>
+              <option value="2">钢筋混凝土结构</option>
+              <option value="3">砌体结构(砖混)</option>
+              <option value="4">砖木结构</option>
+              <option value="5">框架结构</option>
+              <option value="6">剪力墙结构</option>
+              <option value="7">框架-剪力墙结构</option>
+            </select>
+          </div>
+          <div class="custom-field">
+            <label>初始位置</label>
+            <select id="locSelect">
+              <option value="random">随机</option>
+              <option value="1">家中</option>
+              <option value="2">办公室</option>
+              <option value="3">学校</option>
+              <option value="4">商场</option>
+              <option value="5">街道</option>
+              <option value="6">公园</option>
+              <option value="7">地铁站</option>
+              <option value="8">工厂</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn" id="startCustomBtn">开始游戏</button>
+        <button class="btn btn-outline" id="cancelCustomBtn">返回</button>
+      </div>
+    </div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
