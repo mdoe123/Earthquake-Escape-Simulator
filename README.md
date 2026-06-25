@@ -51,6 +51,10 @@ eqgame/
 │   ├── editor.py        # Flask 后端
 │   ├── ai_agent.py      # AI 代理调试模式
 │   └── templates/editor.html  # 可视化连线编辑器
+├── plot/               # 剧情设计文档
+│   ├── phases/          # 分阶段剧情（预警→震中→逃生→灾后→结局）
+│   ├── chains/          # 事件链设计
+│   └── drafts/          # 草稿与灵感
 ├── save/                # 存档目录（按用户名分目录）
 ├── game.html / game.js  # 游戏主界面
 ├── index.html / script.js  # 登录注册页
@@ -116,6 +120,7 @@ eqgame/
 - [编辑器](editor/editor.md)
 - [开局系统](start/start.md)
 - [历史模式](history/history.md)
+- [剧情设计](plot/README.md)
 
 ## Git 部署
 
