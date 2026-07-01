@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>选项 — 地震逃生模拟器</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .opt-page {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .opt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #333;
+    }
+    .opt-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+    .opt-section {
+      margin-bottom: 20px;
+    }
+    .opt-section-title {
+      font-size: 10px;
+      color: #666;
+      letter-spacing: 3px;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #333;
+    }
+    .opt-account-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    .opt-label {
+      font-size: 14px;
+      color: #999;
+      letter-spacing: 1px;
+    }
+    .opt-value {
+      font-size: 14px;
+      color: #fff;
+      font-weight: 300;
+      letter-spacing: 1px;
+    }
+    .opt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .opt-actions .btn {
+      padding: 14px 32px;
+      font-size: 15px;
+      letter-spacing: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="opt-page">
+    <div class="opt-header">
+      <h1>选项</h1>
+      <button class="btn btn-outline" id="backBtn">返回首页</button>
+    </div>
+
+    <div class="opt-section">
+      <div class="opt-section-title">账号信息</div>
+      <div class="opt-account-row">
+        <span class="opt-label">当前用户</span>
+        <span class="opt-value" id="optUsername">-</span>
+      </div>
+    </div>
+
+    <div class="opt-actions">
+      <button class="btn" id="logoutBtn">登出</button>
+    </div>
+  </div>
+
+  <script>
+    // 检查登录状态
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'index.html';
+    }
+
+    // 显示用户名
+    document.getElementById('optUsername').textContent = localStorage.getItem('username') || '-';
+
+    // 登出
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (!confirm('确定要登出吗？')) return;
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      window.location.href = 'index.html';
+    });
+
+    // 返回首页
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

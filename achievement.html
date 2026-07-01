@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>成就总览 — 地震逃生模拟器</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* 全页面容器，覆盖 body 默认居中布局 */
+    .ach-page {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .ach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #333;
+    }
+    .ach-header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+    .ach-header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ach-counter {
+      font-size: 13px;
+      color: #999;
+      letter-spacing: 1px;
+    }
+    .ach-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 10px;
+      padding: 4px 0;
+    }
+    .ach-loading {
+      text-align: center;
+      padding: 60px 0;
+      color: #666;
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+    .btn-back {
+      margin-top: 24px;
+      align-self: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="ach-page">
+    <div class="ach-header">
+      <h1>成就总览</h1>
+      <div class="ach-header-right">
+        <span class="ach-counter" id="achCounter">已解锁: 0 / 41</span>
+      </div>
+    </div>
+    <div class="ach-grid" id="achGrid">
+      <div class="ach-loading">加载中...</div>
+    </div>
+    <button class="btn btn-outline btn-back" id="backBtn">返回首页</button>
+  </div>
+
+  <script>
+    // 检查登录
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = 'index.html';
+    }
+
+    (async () => {
+      const grid = document.getElementById('achGrid');
+      const counter = document.getElementById('achCounter');
+
+      const [allAchievements, profileResp] = await Promise.all([
+        fetch('achievement/achievement.json').then(r => r.json()),
+        fetch('/api/game/profile', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        })
+      ]);
+
+      const unlockedIds = profileResp.ok
+        ? ((await profileResp.json()).profile?.achievements || [])
+        : [];
+      const unlockedSet = new Set(unlockedIds);
+
+      grid.innerHTML = allAchievements.map(ach => {
+        const unlocked = unlockedSet.has(ach.id);
+        const iconSrc = 'achievement/assets/image/icon_' +
+          String(ach.id).padStart(2, '0') + '_' +
+          encodeURIComponent(ach.标题) + '.png';
+        return '<div class="achievement-card ' + (unlocked ? 'unlocked' : 'locked') + '">' +
+          '<img class="achievement-icon" src="' + iconSrc + '" alt="' + ach.标题 + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+          '<div class="achievement-info">' +
+            '<div class="achievement-title">' + (unlocked ? ach.标题 : '???') + '</div>' +
+            '<div class="achievement-desc">' + (unlocked ? ach.内容 : '未解锁') + '</div>' +
+          '</div>' +
+          '<span class="achievement-badge ' + (unlocked ? 'unlocked' : 'locked') + '">' +
+            (unlocked ? '已解锁' : '未解锁') +
+          '</span>' +
+        '</div>';
+      }).join('');
+      counter.textContent = '已解锁: ' + unlockedIds.length + ' / ' + allAchievements.length;
+    })();
+
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

@@ -106,7 +106,7 @@ document.getElementById('submitBtn').addEventListener('click', handleSubmit);
 // ==================== 存档检测与继续游戏 ====================
 
 const MODE_CN = { 'Random': '随机模拟', 'History': '历史模拟', 'Custom': '自定义模拟' };
-let _currentSaveFilter = 'all'; // 'all' | 'active'，记录当前存档列表的过滤模式
+let _currentSaveFilter = 'all'; // 'all' | 'active' | 'completed'，记录当前存档列表的过滤模式
 
 /**
  * 检查是否有存档，有则弹出存档列表
@@ -127,6 +127,11 @@ async function checkAndHandleSave() {
       const activeSaves = data.saves.filter(s => !s.isCompleted);
       if (activeSaves.length > 0) {
         _currentSaveFilter = 'active';
+        // 同步激活进行中按钮
+        document.querySelectorAll('.save-filter-btn').forEach(b => {
+          b.classList.remove('active');
+          if (b.dataset.filter === 'active') b.classList.add('active');
+        });
         renderSaveList(activeSaves);
         continueModal.classList.add('active');
       }
@@ -143,7 +148,25 @@ function renderSaveList(saves) {
   const list = document.getElementById('saveList');
   list.innerHTML = '';
 
-  saves.forEach(save => {
+  // 根据当前过滤模式过滤
+  let filteredSaves = saves;
+  if (_currentSaveFilter === 'active') {
+    filteredSaves = saves.filter(s => !s.isCompleted);
+  } else if (_currentSaveFilter === 'completed') {
+    filteredSaves = saves.filter(s => s.isCompleted);
+  }
+
+  if (filteredSaves.length === 0) {
+    const emptyMsg = document.createElement('div');
+    emptyMsg.className = 'save-empty';
+    emptyMsg.textContent = _currentSaveFilter === 'all' ? '暂无存档'
+      : _currentSaveFilter === 'active' ? '没有进行中的存档'
+      : '没有已结束的存档';
+    list.appendChild(emptyMsg);
+    return;
+  }
+
+  filteredSaves.forEach(save => {
     const item = document.createElement('div');
     item.className = 'save-item';
     const modeText = MODE_CN[save.gameMode] || save.gameMode || '未知';
@@ -155,7 +178,7 @@ function renderSaveList(saves) {
     let actionsHtml;
     if (save.isCompleted) {
       const er = save.endingReport || {};
-      const scoreStr = er.score != null ? `${er.score} ${er.scoreLabel || ''}` : '-';
+      const scoreStr = er.score != null ? `${er.score} ${er.scoreLabel || ''}` : '--';
       const aliveStr = er.alive === true ? '存活' : (er.alive === false ? '阵亡' : '');
       actionsHtml = `
         <div class="save-ending-info">
@@ -163,6 +186,7 @@ function renderSaveList(saves) {
           <span class="save-alive">${aliveStr}</span>
         </div>
         <div class="save-item-actions">
+          <button class="btn btn-outline btn-report" data-save-id="${save.saveId}">查看报告</button>
           <button class="btn btn-outline btn-delete" data-save-id="${save.saveId}">删除</button>
         </div>
       `;
@@ -190,6 +214,10 @@ function renderSaveList(saves) {
   // 绑定继续按钮
   list.querySelectorAll('.btn-load').forEach(btn => {
     btn.addEventListener('click', () => loadSave(btn.dataset.saveId));
+  });
+  // 绑定查看报告按钮
+  list.querySelectorAll('.btn-report').forEach(btn => {
+    btn.addEventListener('click', () => viewSaveReport(btn.dataset.saveId));
   });
   // 绑定删除按钮
   list.querySelectorAll('.btn-delete').forEach(btn => {
@@ -245,7 +273,9 @@ async function deleteSave(saveId) {
     if (data.hasSave) {
       const saves = _currentSaveFilter === 'active'
         ? data.saves.filter(s => !s.isCompleted)
-        : data.saves;
+        : _currentSaveFilter === 'completed'
+          ? data.saves.filter(s => s.isCompleted)
+          : data.saves;
       if (saves.length > 0) {
         renderSaveList(saves);
       } else {
@@ -267,6 +297,165 @@ function cancelContinue() {
 }
 
 document.getElementById('cancelContinueBtn').addEventListener('click', cancelContinue);
+
+/**
+ * 重新获取存档列表并应用当前过滤
+ */
+async function refreshSaveList() {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+  try {
+    const response = await fetch('/api/game/has-save', {
+      method: 'GET',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    const data = await response.json();
+    if (data.hasSave) {
+      renderSaveList(data.saves);
+    } else {
+      renderSaveList([]);
+    }
+  } catch (e) {
+    console.error('获取存档列表失败:', e);
+  }
+}
+
+/**
+ * 查看已结束存档的完整生存报告
+ */
+async function viewSaveReport(saveId) {
+  const token = localStorage.getItem('token');
+  if (!token) return;
+
+  try {
+    const response = await fetch('/api/game/load', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ saveId })
+    });
+    const data = await response.json();
+    if (!data.success) {
+      alert('加载存档失败');
+      return;
+    }
+
+    const state = data.state;
+    const er = state.endingReport || {};
+
+    // 填充标题
+    const isAlive = er.alive === true;
+    document.getElementById('reportTitle').textContent = isAlive ? '生存报告' : '游戏结束';
+    document.getElementById('reportTitle').style.color = isAlive ? '#4caf50' : '#f44336';
+
+    // 填充评分
+    const score = er.score || '-';
+    document.getElementById('reportScore').textContent = score;
+    const scoreColors = { S: '#ffd700', A: '#4caf50', B: '#2196f3', C: '#ff9800', D: '#f44336' };
+    document.getElementById('reportScore').style.color = scoreColors[score] || '#fff';
+
+    // 填充叙事
+    document.getElementById('reportNarrative').textContent = er.narrative || generateReportNarrative(state, isAlive);
+
+    // 地震参数
+    document.getElementById('reportParams').innerHTML = `
+      <div class="ending-param"><span class="ep-label">震级</span><span class="ep-value">M ${state.magnitude || '-'}</span></div>
+      <div class="ending-param"><span class="ep-label">烈度</span><span class="ep-value">${state.earthquakeIntensity || '-'} 度</span></div>
+      <div class="ending-param"><span class="ep-label">深度</span><span class="ep-value">${state.depth || '-'} km</span></div>
+      <div class="ending-param"><span class="ep-label">震中距</span><span class="ep-value">${state.distance || '-'} km</span></div>
+      <div class="ending-param"><span class="ep-label">持时</span><span class="ep-value">${state.earthquakeDuration || '-'} s</span></div>
+    `;
+
+    // 最终状态
+    const stats = state.stats || {};
+    document.getElementById('reportStats').innerHTML = `
+      <div class="ending-stat"><span class="es-label">回合</span><span class="es-value">${state.round}</span></div>
+      <div class="ending-stat"><span class="es-label">存活时间</span><span class="es-value">${state.nowTime || '-'}</span></div>
+      <div class="ending-stat"><span class="es-label">体力</span><span class="es-value">${stats.stamina ?? '-'}</span></div>
+      <div class="ending-stat"><span class="es-label">恐慌</span><span class="es-value">${stats.panic ?? '-'}</span></div>
+      <div class="ending-stat"><span class="es-label">健康</span><span class="es-value">${stats.health ?? '-'}</span></div>
+      <div class="ending-stat"><span class="es-label">生命</span><span class="es-value">${stats.life ?? '-'}</span></div>
+    `;
+
+    // 成就
+    const achievements = stats.achievements || [];
+    const achSection = document.getElementById('reportAchievementsSection');
+    const achContainer = document.getElementById('reportAchievements');
+    if (achievements.length > 0) {
+      achSection.style.display = 'block';
+      achContainer.innerHTML = achievements.map(aid =>
+        `<div class="ending-achievement">🏆 成就 #${aid}</div>`
+      ).join('');
+    } else {
+      achSection.style.display = 'none';
+    }
+
+    // 事件回顾
+    const history = state.eventHistory || [];
+    const timelineEl = document.getElementById('reportTimeline');
+    if (history.length > 0) {
+      timelineEl.innerHTML = history.map((evId, i) => {
+        const id = typeof evId === 'object' ? evId.id : evId;
+        return `<div class="ending-timeline-item"><span class="eti-id">#${id}</span> ${typeof evId === 'object' ? evId.title : '事件'}</div>`;
+      }).join('');
+    } else {
+      timelineEl.innerHTML = '<div class="ending-empty">暂无记录</div>';
+    }
+
+    // 显示覆盖层
+    document.getElementById('reportOverlay').classList.add('active');
+    document.getElementById('reportOverlay').scrollTop = 0;
+
+  } catch (e) {
+    console.error('加载报告失败:', e);
+    alert('加载报告失败');
+  }
+}
+
+/**
+ * 简易叙事生成（当 endingReport.narrative 不存在时的回退）
+ */
+function generateReportNarrative(state, alive) {
+  const intensity = state.earthquakeIntensity || 0;
+  const round = state.round || 1;
+  const days = Math.floor((state.elapsedMinutes || 0) / (24 * 60)) + 1;
+  const mag = state.magnitude || 0;
+  const distance = state.distance || 0;
+  if (alive) {
+    return `你在 M${mag} 级地震中存活了 ${days} 天，经历了 ${round} 次生死抉择。烈度 ${intensity} 度的震动和 ${distance} 公里的震中距离没有击垮你。`;
+  }
+  return `${days} 天后，你的生命在废墟中画上了句号。你经历了 ${round} 次抉择，在 M${mag} 级地震中坚持了 ${days} 天。`;
+}
+
+// ==================== 存档列表过滤按钮 ====================
+
+// 过滤按钮事件委托
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.save-filter-btn');
+  if (!btn || !btn.closest('#continueModal')) return;
+  const filter = btn.dataset.filter;
+  if (filter === _currentSaveFilter) return;
+  _currentSaveFilter = filter;
+  document.querySelectorAll('.save-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  refreshSaveList();
+});
+
+// ==================== 报告覆盖层 ====================
+
+// 关闭报告
+document.getElementById('reportCloseBtn').addEventListener('click', () => {
+  document.getElementById('reportOverlay').classList.remove('active');
+});
+
+// 点击背景关闭报告
+document.getElementById('reportOverlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('reportOverlay')) {
+    document.getElementById('reportOverlay').classList.remove('active');
+  }
+});
 
 // ==================== 模式选择模块 ====================
 
@@ -333,6 +522,11 @@ document.getElementById('continueBtn').addEventListener('click', async () => {
       const data = await response.json();
       if (data.hasSave) {
         _currentSaveFilter = 'all';
+        // 同步激活全部按钮
+        document.querySelectorAll('.save-filter-btn').forEach(b => {
+          b.classList.remove('active');
+          if (b.dataset.filter === 'all') b.classList.add('active');
+        });
         renderSaveList(data.saves);
         continueModal.classList.add('active');
       } else {
@@ -346,13 +540,13 @@ document.getElementById('continueBtn').addEventListener('click', async () => {
   }
 });
 
-// 成就和选项按钮
+// 成就按钮
 document.getElementById('achievementBtn').addEventListener('click', () => {
-  alert('成就系统开发中...');
+  window.location.href = 'achievement.html';
 });
 
 document.getElementById('optionBtn').addEventListener('click', () => {
-  alert('选项系统开发中...');
+  window.location.href = 'option.html';
 });
 
 // 模式选择按钮

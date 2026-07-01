@@ -1059,6 +1059,48 @@ h1 {
 }
 
 /* ==================== 存档列表 ==================== */
+.save-filter-bar {
+  display: flex;
+  gap: 0;
+  margin-bottom: 12px;
+  border: 1px solid #333;
+}
+
+.save-filter-btn {
+  flex: 1;
+  padding: 8px 12px;
+  background: #000;
+  color: #666;
+  border: none;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-right: 1px solid #333;
+}
+
+.save-filter-btn:last-child {
+  border-right: none;
+}
+
+.save-filter-btn:hover {
+  color: #fff;
+  background: #111;
+}
+
+.save-filter-btn.active {
+  color: #fff;
+  background: #1a1a1a;
+}
+
+.save-empty {
+  padding: 24px;
+  text-align: center;
+  color: #666;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
 .save-list {
   max-height: 400px;
   overflow-y: auto;
@@ -1214,4 +1256,69 @@ h1 {
 
 .custom-field select:focus {
   border-color: #555;
+}
+
+/* ==================== 成就卡片（复用：独立页面 + 结束页） ==================== */
+.achievement-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
+  background: #1a1a1a;
+  transition: border-color 0.2s;
+}
+.achievement-card.unlocked {
+  border-color: #ffc107;
+  background: rgba(255, 193, 7, 0.05);
+}
+.achievement-card.locked {
+  opacity: 0.5;
+}
+.achievement-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.achievement-card.locked .achievement-icon {
+  filter: grayscale(100%) brightness(0.5);
+}
+.achievement-info {
+  flex: 1;
+  min-width: 0;
+}
+.achievement-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 1px;
+}
+.achievement-card.locked .achievement-title {
+  color: #666;
+}
+.achievement-desc {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+}
+.achievement-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.achievement-badge.unlocked {
+  color: #111;
+  background: #ffc107;
+  font-weight: 600;
+}
+.achievement-badge.locked {
+  color: #666;
+  background: #222;
+  border: 1px solid #333;
 }

@@ -2,6 +2,7 @@
   "name": "earthquake-escape-simulator",
   "version": "1.0.0",
   "description": "地震逃生模拟器",
+  "license": "CC-BY-NC-4.0",
   "main": "server/server.js",
   "scripts": {
     "start": "node server/server.js"

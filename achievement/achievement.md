@@ -226,3 +226,70 @@ if (key === 'add_disease' || key === 'cure_disease' || key === 'obtain_achieveme
             └─ grantAchievement(state, id) → 写入 stats.achievements
             └─ 新成就显示在游戏日志中
 ```
+
+---
+
+## 成就总览页面
+
+首页"成就"按钮打开成就弹窗，展示全部 41 个成就的已解锁/未解锁状态。
+
+### 数据存储
+
+成就数据不再按存档隔离，而是聚合到用户级 `profile.json` 中：
+
+```
+save/<username>/
+├── profile.json    # { achievements: [1, 12, 29, ...] }
+├── <saveId>/       # 存档目录（不变）
+```
+
+`profile.json` 由服务端在以下时机自动维护：
+- `POST /api/game/save`（游戏内保存）
+- `POST /api/game/complete`（结档）
+
+服务端从游戏状态的 `stats.achievements` 提取成就 ID，与 `profile.json` 中已有列表合并去重后写入。
+
+### API
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET  | `/api/game/profile` | 返回用户 profile（含 achievements 字段） |
+
+响应格式：
+```json
+{
+  "success": true,
+  "profile": {
+    "achievements": [1, 12, 29]
+  }
+}
+```
+
+### 前端展示流程
+
+成就展示为独立页面 `achievement.html`，登录后点击首页"成就"按钮即跳转：
+
+```
+首页点击"成就"按钮 → 跳转 achievement.html
+  │
+  ├─ 检查 localStorage token（无 token 则重定向回首页）
+  ├─ GET achievement/achievement.json（41个成就定义）
+  ├─ GET /api/game/profile（用户已解锁的成就 ID 列表）
+  │
+  ▼
+渲染卡片网格
+  ├─ 已解锁：彩色图标 + 成就标题 + 完整描述 + "已解锁"标记
+  └─ 未解锁：灰色图标 + "???" + "未解锁"文字
+      │
+      ▼
+玩家点击"返回首页" → 回到 index.html
+```
+
+页面布局：全屏 flex 布局，顶部为标题栏（含已解锁计数），中部为自动填充网格，底部为返回按钮。
+JS 逻辑内联在 `achievement.html` 中，无外部依赖。
+
+图标路径映射规则：
+```
+achievement/assets/image/icon_{pad2(id)}_{标题}.png
+```
+如：`icon_12_黄金12秒.png`，前端通过 `encodeURIComponent` 处理中文文件名。`pad2` 表示两位数字左补零（1 → "01"）。

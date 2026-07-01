@@ -37,6 +37,11 @@
   <div class="modal" id="continueModal">
     <div class="modal-content">
       <h2>选择存档</h2>
+      <div class="save-filter-bar" id="saveFilterBar">
+        <button class="save-filter-btn active" data-filter="all">全部</button>
+        <button class="save-filter-btn" data-filter="active">进行中</button>
+        <button class="save-filter-btn" data-filter="completed">已结束</button>
+      </div>
       <div id="saveList" class="save-list"></div>
       <div class="btn-group">
         <button class="btn btn-outline" id="cancelContinueBtn">返回</button>
@@ -198,6 +203,41 @@
       <div class="btn-group">
         <button class="btn" id="startCustomBtn">开始游戏</button>
         <button class="btn btn-outline" id="cancelCustomBtn">返回</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 存档报告覆盖层 -->
+  <div class="ending-overlay" id="reportOverlay">
+    <div class="ending-container">
+      <div class="ending-header">
+        <div class="ending-title" id="reportTitle">生存报告</div>
+        <div class="ending-score" id="reportScore">S</div>
+      </div>
+      <div class="ending-narrative" id="reportNarrative"></div>
+
+      <div class="ending-section">
+        <div class="ending-section-title">地震参数</div>
+        <div class="ending-params-grid" id="reportParams"></div>
+      </div>
+
+      <div class="ending-section">
+        <div class="ending-section-title">最终状态</div>
+        <div class="ending-stats-grid" id="reportStats"></div>
+      </div>
+
+      <div class="ending-section" id="reportAchievementsSection">
+        <div class="ending-section-title">获得成就</div>
+        <div class="ending-achievements" id="reportAchievements"></div>
+      </div>
+
+      <div class="ending-section">
+        <div class="ending-section-title">事件回顾</div>
+        <div class="ending-timeline" id="reportTimeline"></div>
+      </div>
+
+      <div class="ending-buttons">
+        <button class="btn ending-btn" id="reportCloseBtn">关闭</button>
       </div>
     </div>
   </div>

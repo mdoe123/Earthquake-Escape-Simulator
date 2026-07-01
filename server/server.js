@@ -210,6 +210,59 @@ function getSaveDir(username, saveId) {
 }
 
 /**
+ * 获取用户 profile 路径
+ * @param {string} username
+ * @returns {string}
+ */
+function getUserProfilePath(username) {
+  return path.join(getUserSaveDir(username), 'profile.json');
+}
+
+/**
+ * 读取用户 profile（跨存档通用信息）
+ * @param {string} username
+ * @returns {object}
+ */
+function readUserProfile(username) {
+  const p = getUserProfilePath(username);
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    return { achievements: [] };
+  }
+}
+
+/**
+ * 写入用户 profile
+ * @param {string} username
+ * @param {object} data
+ */
+function writeUserProfile(username, data) {
+  const p = getUserProfilePath(username);
+  const dir = path.dirname(p);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  fs.writeFileSync(p, JSON.stringify(data, null, 2), 'utf8');
+}
+
+/**
+ * 从游戏状态同步成就到 profile（合并去重）
+ * @param {string} username
+ * @param {object} state
+ */
+function syncAchievementsToProfile(username, state) {
+  const gameAchievements = (state.stats && state.stats.achievements) || [];
+  if (gameAchievements.length === 0) return;
+  const profile = readUserProfile(username);
+  const merged = [...new Set([...(profile.achievements || []), ...gameAchievements])];
+  if (merged.length !== (profile.achievements || []).length) {
+    profile.achievements = merged;
+    writeUserProfile(username, profile);
+  }
+}
+
+/**
  * 写入存档到本地（多存档 + 快照）
  * 目录结构：save/<username>/<saveId>/latest.json + meta.json + snapshots/<timestamp>/worddata.json
  * @param {string} username
@@ -822,6 +875,13 @@ function handleAPI(url, data, res, req) {
       sendJson(res, 200, { success: true, saves });
     });
 
+  // ==================== 读取用户 profile ====================
+  } else if (url === '/api/game/profile') {
+    const username = getUsernameFromToken(req);
+    if (!username) return sendJson(res, 401, { error: '未登录' });
+    const profile = readUserProfile(username);
+    sendJson(res, 200, { success: true, profile });
+
   // ==================== 检查是否有存档（用于弹窗提示） ====================
   } else if (url === '/api/game/has-save') {
     const username = getUsernameFromToken(req);
@@ -1085,6 +1145,8 @@ function handleAPI(url, data, res, req) {
     if (data.state) setPlayerState(username, state);
     writeLocalSave(username, state, (err, saveId) => {
       if (err) return sendJson(res, 500, { error: '保存失败' });
+      // 同步成就到 profile
+      syncAchievementsToProfile(username, state);
       sendJson(res, 200, { success: true, saveId });
     });
 
@@ -1098,6 +1160,8 @@ function handleAPI(url, data, res, req) {
     setPlayerState(username, state);
     writeLocalSave(username, state, (err, saveId) => {
       if (err) return sendJson(res, 500, { error: '结档失败' });
+      // 同步成就到 profile
+      syncAchievementsToProfile(username, state);
       sendJson(res, 200, { success: true, saveId });
     });
 
@@ -1222,6 +1286,15 @@ const server = http.createServer((req, res) => {
       } else {
         sendJson(res, 200, { loggedIn: false });
       }
+      return;
+    }
+
+    // /api/game/profile
+    if (req.url === '/api/game/profile') {
+      const username = getUsernameFromToken(req);
+      if (!username) return sendJson(res, 401, { error: '未登录' });
+      const profile = readUserProfile(username);
+      sendJson(res, 200, { success: true, profile });
       return;
     }
 
